@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../data/projects';
+import Icon from './Icon.astro';
+interface Props { project: Project }
+const { project: p } = Astro.props;
+---
+<article class="featured">
+  <a class="case-link" href={`/projects/#${p.slug}`}>
+    <div class:list={['case-art', p.slug]}>
+      {p.image ? <Image src={p.image.src} alt={p.image.alt} widths={[480, 768, 1080]} sizes="(max-width: 700px) 94vw, 46vw" loading="lazy" /> :
+        p.slug === 'purchase-orders' ?
+        <svg viewBox="0 0 520 214" aria-hidden="true" class="process">
+          <g fill="none" stroke="#71dfc9" stroke-width="1.6" stroke-dasharray="5 5">
+            <path d="M166 110H348M261 110V70Q261 49 281 49H404M261 110v39q0 18 20 18h123"/>
+          </g>
+          <g transform="translate(81 35) rotate(-7 66 72)">
+            <rect x="-11" y="6" width="114" height="144" rx="7" fill="#75c8cb" transform="rotate(-6 50 90)"/>
+            <path d="M7 0h80l28 28v110q0 6-6 6H7q-7 0-7-7V7Q0 0 7 0" fill="#fff"/>
+            <path d="M87 0v28h28" fill="#a9c9d6"/>
+            <path d="M16 21h42M16 30h25" stroke="#0f827a" stroke-width="5"/>
+            <path d="M16 53h83M16 65h83M16 77h83M16 89h83" stroke="#c2d4db" stroke-width="4"/>
+            <path d="M62 109h37M62 118h37" stroke="#44687d" stroke-width="3"/>
+          </g>
+          <circle cx="261" cy="110" r="24" fill="#15445a" stroke="#8bded6"/>
+          <g stroke="#b4f6eb" stroke-width="2.5" fill="none" stroke-linecap="round"><circle cx="258" cy="107" r="8"/><path d="m264 113 8 8"/></g>
+          {[30,90,148].map((y,i)=><g transform={`translate(327 ${y})`}>
+            <rect x="0" y="0" width="123" height="39" rx="6" fill={i===1?'#acfae3':'#23516a'} stroke={i===1?'#acfae3':'#578196'}/>
+            <path d="M16 15h48m-48 9h71" stroke={i===1?'#087469':'#89a8b7'} stroke-width="3.5"/>
+            {i===1 && <path d="m94 19 6 6 11-12" stroke="#08665f" fill="none" stroke-width="3"/>}
+          </g>)}
+        </svg>
+        : <svg viewBox="0 0 520 214" aria-hidden="true">
+          <g transform="translate(85 31) rotate(-5 115 70)">
+            <rect width="230" height="152" fill="#fff" rx="9"/>
+            <path d="M0 39V9Q0 0 9 0H221Q230 0 230 9V39" fill="#10575b"/>
+            <path d="M20 20h50m90 0h14m12 0h23" stroke="#9eede0" stroke-width="6"/>
+            {[0,1,2,3].map(i=><path d={`M18 ${57+i*25}h194`} stroke="#d3e6e6" stroke-width="14" />)}
+            <path d="M33 57h72M71 82h91m-120 25h115M104 132h74" stroke="#0a9c8b" stroke-width="14"/>
+          </g>
+          <g transform="translate(263 72)">
+            <path d="M0 12Q0 0 12 0H157Q169 0 169 12V77Q169 89 157 89H49L21 111V89H12Q0 89 0 77Z" fill="#112f45" stroke="#ccf4ec" stroke-width="3"/>
+            <path d="M25 30h78M25 46h66M25 62h44" stroke="#d6f3ed" stroke-width="6" stroke-linecap="round"/>
+            <path d="M116 47l9 9 20-23" fill="none" stroke="#69d9b7" stroke-width="5"/>
+          </g>
+        </svg>}
+    </div>
+    <div class="kicker">{p.context}</div>
+    <h3>{p.title}<Icon name="arrow" size={22} /></h3>
+  </a>
+  <p>{p.summary}</p>
+</article>

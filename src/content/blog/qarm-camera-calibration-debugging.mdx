@@ -18,9 +18,9 @@ On 21 April 2026 we ran the full autonomous pipeline on hardware for the first t
 robot scanned the table, classified a fruit, planned the approach, descended, closed the
 gripper — on air. The post-mortem number was brutally clear: a **44.8 mm calibration
 residual** between where the camera said the fruit was and where the arm actually went.
-Our gripper forgives roughly 10 mm. Everything downstream — inverse kinematics accurate
-to 0.0002 mm, spline trajectories, the state machine — had executed flawlessly on
-coordinates that were simply wrong.
+Our gripper forgives roughly 10 mm. The largest error in our numerical kinematics
+round trip was just 0.0002 mm. That test showed the maths was consistent, even
+when we gave the arm the wrong coordinates.
 
 That's what makes calibration bugs nasty: nothing crashes. Every module does correct
 arithmetic in a frame that doesn't match reality.

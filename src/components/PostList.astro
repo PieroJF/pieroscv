@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import { formatDate } from '../lib/format';
+import Icon from './Icon.astro';
+interface Props { limit?: number }
+const { limit } = Astro.props;
+const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, limit);
+const Heading = limit ? 'h3' : 'h2';
+---
+<ul class="posts">
+  {posts.map(({ id, data }) => (
+    <li>
+      <a href={`/blog/${id}/`}>
+        <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+        <div>
+          <Heading>{data.title}</Heading>
+          {!limit && <p>{data.description}</p>}
+        </div>
+        <Icon name="arrow" size={22}/>
+      </a>
+    </li>
+  ))}
+</ul>

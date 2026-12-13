@@ -1,74 +1,78 @@
 ---
-title: "Gripper, fixtures and a digital twin: designing a fixture-driven assembly cell"
-description: "How a team of four designed a custom pneumatic gripper, four purpose-built fixtures and a Siemens Plant Simulation digital twin for a semi-autonomous FrED assembly station, hitting 41 units/hour and 81.45% value-added."
+title: "Programming an xArm 6 for a fixture-driven assembly cell"
+description: "How we got one pneumatic gripper to handle three kinds of parts, what I logged on the physical FrED station and what the digital twin predicted."
 pubDate: 2026-07-31
 tags: ["mechatronics", "manufacturing", "digital-twin"]
 heroImage: ../../assets/projects/fred-factory/station-photo.png
-heroImageAlt: "FrED Factory Station 1: a white UFACTORY xArm 6 cobot with a Datalogic vision gripper over a conveyor, HMI panel and PLC-driven fixtures on a lab bench."
+heroImageAlt: "A white UFACTORY xArm 6 with a pneumatic gripper above the FrED station conveyor, with a control panel and fixtures on the bench."
 ---
 import Figure from '../../components/Figure.astro';
 import station3dImg from '../../assets/projects/fred-factory/station-3d.png';
 import gripperCadImg from '../../assets/projects/fred-factory/gripper-cad.png';
 
-For our Manufacturing Automation module at Tecnológico de Monterrey, in partnership with
-MIT, a team of four of us built Station 1 of the FrED Factory: a semi-autonomous cell that
-assembles the structural base of MIT's FrED (Fiber Extrusion Device) — three aluminium
-profiles, an MDF base plate and six PLA holders with TPU swivel locks — using a UFACTORY
-xArm 6, a Datalogic vision system and a Siemens PLC/HMI. The brief was to beat a
-manual-assembly baseline on cost and cycle time. My focus here is the mechanical side: the
-custom gripper, the fixtures that make robot teach-points repeatable, and the digital twin
-we used to validate the design.
+If I teach a robot where to pick up a part, how do I make sure the next part is
+waiting in exactly the same place?
+
+That question came up three times on our Manufacturing Automation project at
+Tecnológico de Monterrey. We had aluminium profiles, an MDF base plate and six PLA
+holders with TPU swivel locks. Together they form the base of MIT's Fiber Extrusion
+Device, or FrED. Our team built the first station on the assembly line. I programmed
+the xArm 6 in Python and integrated it with a Siemens PLC and a Datalogic camera.
 
 <Figure
   src={station3dImg}
   alt="CAD isometric render of the FrED Factory Station 1 layout: xArm 6, conveyor, HMI stand and emergency stop."
   number="01"
-  caption="Station 1 layout — xArm 6, conveyor, HMI stand and E-stop, modeled before the physical build."
+  caption="Our CAD layout for Station 1, with the xArm 6, conveyor, operator panel and emergency stop."
   class="my-8"
 />
 
 ## A gripper that took several iterations to get right
 
-The xArm doesn't ship with an end-effector for this job, so we designed one from scratch:
-a pneumatic jaw with three grip levels — a wider upper section for the MDF plate, a lower
-section for the PLA holders and swivels, and a third level so the same jaw handles both
-without re-tooling. It sounds simple on paper; getting there wasn't. Air leaks, sealing
-problems and insufficient grip force forced several redesigns before it held parts
-reliably through a full cycle.
+We wanted one tool to pick up all three kinds of parts. We designed a pneumatic
+gripper with three levels in the jaws so we could change the grip by changing the
+height of the approach. It sounds simple on paper. Getting it to hold the parts
+through a full cycle took several redesigns as we dealt with air leaks and
+insufficient grip force.
 
 <Figure
   src={gripperCadImg}
   alt="CAD isometric render of the custom three-level pneumatic gripper jaw."
   number="02"
-  caption="The custom three-level pneumatic jaw: wide section for the MDF plate, narrow section for holders and swivels."
+  caption="The wide section takes the MDF plate. The narrower section grips the holders and swivels."
   class="my-8"
 />
 
-## Fixtures: the unglamorous part that makes teach-points work
+## How we kept the parts in place
 
-A taught robot only repeats what it was taught — if a part isn't in exactly the same pose
-every time, the joint positions drift out of tolerance. We built four purpose-built
-fixtures: a holder fixture that presents the six PLA grip pieces to the robot on the
-conveyor, a 3D-printed T-lock system joining holders to profiles, a base fixture that
-locates the profile skeleton during assembly, and a profile storage unit sized and placed
-to minimize robot travel.
+The robot can repeat a move perfectly and still miss a part that's shifted in its tray.
+We put the profile rack directly in front of the arm to keep the trips short. A base
+fixture located the profiles during assembly. The six holders arrived together in
+their own fixture on the conveyor, ready for the operator to fit them with the
+3D-printed locks.
+
+A photoelectric sensor told the PLC when the fixture arrived. My program waited for
+the PLC's signal before starting the assembly sequence. A separate signal from the
+operator panel started inspection. I programmed the arm to visit all six holder
+positions and trigger the camera at each one. The camera sent the result to the PLC.
 
 ## Measured cycle times
 
-We instrumented every phase. Skeleton assembly (three profiles + MDF plate) ran 125.9 s;
-placing and locking the six holders ran 118.7 s; the full cycle including operator wait
-states came to 503.3 s — inside the 2-minute-per-station target the line set for each of
-its stations. Final inspection is vision-driven: on the HMI's *Inspection* button, the
-robot sweeps all six holder positions and hand-shakes with a Datalogic camera at each one,
-which reports pass/fail back to the PLC.
+I logged each move in Python. In the [1 December 2023 run](https://github.com/PieroJF/Fred-Factory-xArm-robot-assembly-line/blob/main/sample-output/output.txt),
+the xArm took **125.9 s** to place the three profiles and the MDF plate. That first
+phase alone ran 5.9 seconds over our two-minute target.
 
-## Validating the design with a digital twin
+The second phase took **118.7 s**. The arm presented each holder to the operator,
+who completed the insertion. Including inspection and the time spent waiting for the
+operator, the full run took **503.3 s**.
 
-Alongside the physical build, we modeled the station in Siemens Plant Simulation to check
-throughput and material flow before committing to the physical layout. The simulation
-processed 245 finished units in the analyzed window at 41 units/hour, with 81.45% of a
-part's time in the system spent adding value rather than waiting — evidence the layout and
-fixture sequencing weren't leaving throughput on the table.
+## What the digital twin told us
 
-Code and full documentation (PLC ladder logic, vision system, Python control layer):
-[github.com/PieroJF/Fred-Factory-xArm-robot-assembly-line](https://github.com/PieroJF/Fred-Factory-xArm-robot-assembly-line).
+We also modelled the station in Siemens Plant Simulation to study material flow.
+The simulation processed 245 units at **41 units per hour** and classified 81.45% of
+each part's time in the model as value-adding. Those figures describe the simulated
+layout. To see where the real station spent its time, I go back to the log and the
+[video of the assembly and inspection](https://youtu.be/r6A4-Nst3AQ).
+
+The [project repository](https://github.com/PieroJF/Fred-Factory-xArm-robot-assembly-line)
+includes the station design, PLC logic and robot code reconstructed from our coursework report.

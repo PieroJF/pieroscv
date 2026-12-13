@@ -8,7 +8,10 @@ test('cv page offers the pdf and the pdf is served', async ({ page, request }) =
   const res = await request.get('/cv/Piero-Flores-CV.pdf');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toContain('pdf');
-  expect((await res.body()).byteLength).toBeGreaterThan(100_000);
+  const pdf = await res.body();
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+  expect(pdf.subarray(-64).toString()).toContain('%%EOF');
+  expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
 });
 
 test('cv page shows the four sections', async ({ page }) => {
