@@ -1,291 +1,179 @@
 import type { ImageMetadata } from 'astro';
-import qarmTrajectory from '../assets/projects/qarm/trajectory-3d.png';
-import fredStationPhoto from '../assets/projects/fred-factory/station-photo.png';
-import robodkCadIso from '../assets/projects/robodk/cad-iso.png';
-import latticeObstacleMap from '../assets/projects/lattice/obstacle-map.png';
-import mooseArchitecture from '../assets/projects/moose/architecture.png';
+import trajectory from '../assets/projects/qarm/trajectory-3d.png';
+import cell from '../assets/projects/fred-factory/station-photo.png';
+import table from '../assets/projects/robodk/cad-iso.png';
+import map from '../assets/projects/lattice/obstacle-map.png';
+import moose from '../assets/projects/moose/architecture.png';
+import rig from '../assets/projects/argos/rig-photo.jpg';
 
+export const topics = ['AI & automation', 'Robotics', 'Software', 'Open source'] as const;
 export type Project = {
   slug: string;
   title: string;
+  category: typeof topics[number];
   period: string;
-  role: string;
-  stack: string[];
+  context: string;
   summary: string;
-  highlights: string[];
-  repo: string | null;
-  featured: boolean;
-  note?: string;
+  detail: string;
+  stack: string[];
+  repo?: string;
+  links?: [string, string][];
   image?: { src: ImageMetadata; alt: string };
+  featured?: boolean;
 };
 
 export const projects: Project[] = [
   {
-    slug: 'atelier-metrology',
-    title: 'Laser Triangulation Metrology Machine (OD/ID)',
-    period: '2026',
-    role: 'MSc Thesis · Individual project · University of Birmingham',
-    stack: ['Python', 'SolidWorks', 'Laser profilers', 'GUM/NIST', 'Gage R&R'],
-    summary:
-      'Non-contact optical inspection machine measuring OD, ID, roundness and wall thickness of machined steel cylinders (bores from 127 mm, OD to 203 mm, length 610 mm) with automated pass/fail QC reporting.',
-    highlights: [
-      'GUM/NIST uncertainty budget targeting expanded uncertainty U(k=2) ≤ 25 µm against a 254 µm tolerance (U/T ≤ 10%), validated with Gage R&R',
-      '160-item engineering BOM and 43-part CAD assembly with collision resolution; direct vendor engagement for laser profilers, encoders and linear drives',
-      'Architecture aligned to a ~US$25,000 BOM for affordable deployment in machine shops',
-    ],
-    repo: 'https://github.com/PieroJF/Atelier-Project---Optical-metrology-3D-laser-scanning',
-    featured: true,
-    note: 'Full design withheld pending IP review — public foundations & uncertainty demos in the repo.',
+    slug: 'purchase-orders', title: 'Matching purchase orders to jobs',
+    category: 'AI & automation', period: '2026', context: 'Elevate AI', featured: true,
+    summary: 'When a purchase order arrives by email, does it belong to an existing job? I built a service that checks the match and sends a proposal to a reviewer.',
+    detail: 'I rebuilt the n8n workflow in TypeScript. A language model extracts the order details. If the match is unclear, the order stays in the queue with a reason. Staff approve any change. We ran the service alongside the manual process in production from October 2026.',
+    stack: ['TypeScript', 'Node.js', 'Vitest', 'Playwright'],
   },
   {
-    slug: 'qarm-fruit-sorting',
-    title: 'Autonomous Fruit Sorting — Quanser QArm + RealSense D415',
-    period: '2025–2026',
-    role: 'Applied Robotics · Team of 4 · University of Birmingham — my role: camera-arm calibration, fruit-detector tuning, voice control, GUI concurrency (70/185 commits)',
-    stack: ['Python 3.13', 'NumPy', 'OpenCV', 'Quanser SDK (HIL)', 'MATLAB/Simulink'],
-    summary:
-      'End-to-end pick-and-place on a 4-DOF QArm with an RGB-D camera, sorting 14 fruits into 3 baskets in autonomous and teleoperated modes.',
-    highlights: [
-      'Analytical inverse kinematics with Newton-Raphson refinement: 0.0002 mm max round-trip error across four solution branches',
-      '13-state finite-state-machine controller with cubic rest-to-rest spline trajectories and Z-height collision safeguards',
-      'Hand-eye calibration via closed-form Umeyama SVD; HSV + circularity classifier with pixel-to-world back-projection',
-    ],
-    repo: 'https://github.com/PieroJF/Robot-qarm-fruit-sorting',
-    featured: true,
-    image: {
-      src: qarmTrajectory,
-      alt: '3D plot of the QArm end-effector trajectory during a sorting cycle, showing pick-and-place paths to three color-coded fruit baskets.',
-    },
+    slug: 'fred-factory', title: 'FrED Factory assembly station',
+    category: 'Robotics', period: '2023', context: 'Tecnológico de Monterrey with MIT', featured: true,
+    summary: 'I programmed an xArm 6 to assemble the base of a fibre extruder, exchange signals with a Siemens PLC and present six positions for camera inspection.',
+    detail: 'My logs on the physical cell showed 125.9 s for the first assembly phase and 118.7 s for the second. The first ran 5.9 s over target. Including operator waits, the full run took 503.3 s. Our separate Plant Simulation model estimated 41 units per hour.',
+    stack: ['Python', 'xArm 6', 'Siemens S7-1200', 'Datalogic'],
+    repo: 'Fred-Factory-xArm-robot-assembly-line',
+    links: [['Watch the cell', 'https://youtu.be/r6A4-Nst3AQ'], ['Station design', '/blog/fred-factory-station-design/']],
+    image: { src: cell, alt: 'The xArm 6, gripper, conveyor and control panel on our FrED assembly bench.' },
   },
   {
-    slug: 'moose-navigation',
-    title: 'Autonomous Navigation for an All-Terrain Robot',
-    period: '2025–2026',
-    role: 'Team of 4 · University of Birmingham — my role: 3D mapping & EKF sensor fusion (13/18 commits)',
-    stack: ['C (2,600 lines)', 'Webots', 'EKF', 'OctoMap', 'ICP'],
-    summary:
-      'Mapping and perception for a Clearpath Moose 8-wheel grass-cutting robot on hilly terrain with slope hazard avoidance (>20°).',
-    highlights: [
-      'Wrote the Extended Kalman Filter — 6-state [x, y, z, roll, pitch, yaw] fusing GPS, IMU and compass — for drift-free localization on slopes (RMSE 4 mm)',
-      'OctoMap probabilistic occupancy (depth 12) with dynamic recentring, plus a 200×200 elevation grid (86.6% coverage) with slope/roughness traversability costs',
-      "LiDAR pipeline: range filtering (0.3–50 m), voxel downsampling (0.1 m), ICP scan matching over 4,735+ frames (800K+ points); integrated with the team's A* planner",
-    ],
-    repo: 'https://github.com/PieroJF/Autonomous-Navigation-and-3D-Mapping-for-Grass-Cutting-Robots-on-Inclined-Terrains',
-    featured: true,
-    image: {
-      src: mooseArchitecture,
-      alt: 'System architecture map of the Moose navigation stack: four color-coded workstreams (robot setup, EKF fusion, 3D mapping, slope-aware navigation) with labeled data handoffs between subtasks.',
-    },
+    slug: 'hotel-ai-chatbot', title: 'An AI assistant for hotel staff',
+    category: 'AI & automation', period: '2026', context: 'Bora Hotel Iquitos', featured: true,
+    summary: 'I built a Spanish-language assistant for reception staff. It can check live room availability, look up hotel procedures and propose a reservation change.',
+    detail: 'I combined Spanish full-text search with vector retrieval, merging both rankings before passing the relevant passages to Claude. The assistant queries the booking system for live data. An authorised employee must confirm a proposed change before it takes effect.',
+    stack: ['Claude API', 'Laravel', 'PostgreSQL', 'pgvector'],
+    links: [['Booking system', '#bora-pms']],
   },
   {
-    slug: 'fred-factory',
-    title: 'Automated Manufacturing Station — xArm 6 (with MIT)',
-    period: '2023',
-    role: 'Team of 4 · Tecnológico de Monterrey in partnership with MIT',
-    stack: ['Python', 'xArm SDK', 'Siemens TIA Portal', 'Datalogic vision', 'Plant Simulation'],
-    summary:
-      'Semi-autonomous assembly station for MIT’s FrED device: cobot pick-and-place, PLC coordination, machine vision QC and a digital twin.',
-    highlights: [
-      'Siemens PLC (7 Ladder Logic networks): conveyor control, photoelectric sensors, robot–PLC bidirectional signaling, HMI status',
-      'Datalogic machine vision over a TCP/IP vision link for real-time coordinate transfer and camera-to-gripper offset compensation',
-      '125.9 s measured phase cycle on real hardware (target ≤2 min)',
-      'Digital twin in Siemens Plant Simulation: 245 units, 41 TPH, 81.45% value-added; meets the ≤2 min/station target',
-    ],
-    repo: 'https://github.com/PieroJF/Fred-Factory-xArm-robot-assembly-line',
-    featured: true,
-    image: {
-      src: fredStationPhoto,
-      alt: 'FrED Factory Station 1: a white UFACTORY xArm 6 cobot with a Datalogic vision gripper over a conveyor, HMI panel and PLC-driven fixtures on a lab bench.',
-    },
+    slug: 'qarm-fruit-sorting', title: 'Fruit sorting with a Quanser QArm',
+    category: 'Robotics', period: '2025–26', context: 'University of Birmingham', featured: true,
+    summary: 'Our first grasp missed by 44.8 mm. I worked on wrist camera calibration and tuned the detector. Our team demonstrated the arm sorting 14 pieces of fruit into three baskets.',
+    detail: 'After we switched to a chessboard, I debugged corner ordering and camera pose, and tightened the check that the arm had settled. I also added offline voice control. The 0.0002 mm result measures the numerical inverse-to-forward kinematics round trip. The video shows the physical grasp.',
+    stack: ['Python', 'OpenCV', 'RealSense D415', 'Vosk'],
+    repo: 'Robot-qarm-fruit-sorting',
+    links: [['Watch the demo', 'https://www.youtube.com/watch?v=Ie2_2Y-FOgI'], ['Calibration notes', '/blog/qarm-camera-calibration-debugging/'], ['Quanser showcase', 'https://github.com/quanser/Quanser_Academic_Resources/tree/dev-windows/8_user_content/1_education/University%20of%20Birmingham_Applied%20Robotics_PieroFlores_QArm_FruitSorting']],
+    image: { src: trajectory, alt: 'Paths of the robot gripper to three baskets during a sorting cycle.' },
   },
   {
-    slug: 'lattice-planning',
-    title: 'State-Lattice Motion Planning (ROS 2)',
-    period: '2026',
-    role: 'Individual project',
-    stack: ['Python', 'ROS 2', 'A*', 'RRT', 'PRM'],
-    summary:
-      'State-lattice A* vs RRT vs PRM path planning with time-optimal trapezoidal trajectory generation for a TurtleBot3-class diff-drive robot.',
-    highlights: [],
-    repo: 'https://github.com/PieroJF/lattice-motion-planning-ros2',
-    featured: false,
-    image: {
-      src: latticeObstacleMap,
-      alt: '2D environment map with start and goal poses and four rectangular obstacles, used for the state-lattice path planning comparison.',
-    },
+    slug: 'atelier-metrology', title: 'Laser inspection of steel cylinders',
+    category: 'Robotics', period: '2026', context: 'Individual MSc thesis',
+    summary: 'How close can a measurement be to a tolerance limit before the decision becomes uncertain? I designed a laser inspection machine and wrote its measurement pipeline.',
+    detail: 'For a 254 µm part tolerance, I set a design target of 25 µm expanded uncertainty (k=2). I modelled 11 sources of error, compared uncertainty propagation with Monte Carlo runs and designed a 43-part assembly. The pipeline passed 180 software tests. The public example uses synthetic measurements.',
+    stack: ['Python', 'SolidWorks', 'ROS 2', 'Gazebo', 'pytest'],
+    repo: 'Atelier-Project---Optical-metrology-3D-laser-scanning',
+    links: [['Uncertainty study', 'https://github.com/PieroJF/Atelier-Project---Optical-metrology-3D-laser-scanning/blob/main/docs/uncertainty-primer.md']],
   },
   {
-    slug: 'robodk-fiab',
-    title: 'RoboDK Factory-in-a-Box Assembly Cell',
-    period: '2026',
-    role: 'Individual project',
-    stack: ['Python', 'RoboDK API', 'ABB GoFa'],
-    summary:
-      '4× ABB GoFa cobot cell assembling a custom XY stage — simulation-as-code with the RoboDK Python API.',
-    highlights: [
-      'Custom binary parser recovered 146 station items and 131 bit-exact poses (max element error 0.0) from the graded .rdk binary, cross-checked against the RoboDK API',
-      '66 taught targets organized by task frame across the four arms',
-    ],
-    repo: 'https://github.com/PieroJF/fiab-assembly-cell-original',
-    featured: false,
-    image: {
-      src: robodkCadIso,
-      alt: 'CAD isometric render of the RoboDK Factory-in-a-Box XY stage assembly.',
-    },
+    slug: 'bora-pms', title: 'Hotel reservations and shift handover',
+    category: 'Software', period: '2025–26', context: 'Bora Hotel Iquitos',
+    summary: 'I replaced paper and spreadsheets with one system for reception, administration and management. Staff can follow a stay from the first enquiry to the final payment.',
+    detail: 'As the sole engineer, I linked card payments to bank records using authorisation code, amount and date. Discrepancies stay visible for review. I also moved document processing into a queue so staff can keep checking guests in and confirm the extracted details later.',
+    stack: ['PHP', 'JavaScript', 'MySQL', 'OpenPay', 'WhatsApp'],
   },
   {
-    slug: 'bora-pms',
-    title: 'Hotel PMS/CRM in Production',
-    period: '2025–present',
-    role: 'Sole engineer · Bora Hotel Iquitos, Peru',
-    stack: ['PHP 8.3', 'MySQL', 'JavaScript', 'WhatsApp Cloud API', 'Cloudflare', 'Linux'],
-    summary:
-      'Custom PMS/CRM running the hotel’s daily operation: reservations, multi-currency billing, finance, payroll and guest messaging. ~160k lines of code, 75 domain models, 60+ versioned migrations with zero data loss.',
-    highlights: [
-      'Integrations: WhatsApp Cloud API two-way inbox, OpenPay payments with automatic reconciliation, receipt OCR, regulatory reports',
-      '28 scheduled automations; TOTP 2FA, Cloudflare Zero Trust, full audit logging, role-based access control',
-    ],
-    repo: null,
-    featured: false,
-    note: 'Private production system.',
+    slug: 'moose-navigation', title: 'Terrain mapping for a Clearpath Moose',
+    category: 'Robotics', period: '2025–26', context: 'Webots simulation',
+    summary: 'A clear route on a flat map can still cross a dangerous slope. I built a C pipeline that turns LiDAR scans into terrain costs for our team’s path planner.',
+    detail: 'I registered scans and mapped slope and roughness onto a 200 × 200 elevation grid. The team processed over 4,735 scans and 800,000 points in Webots. I co-developed the six-state extended Kalman filter. A teammate built the slope-aware A* planner.',
+    stack: ['C', 'LiDAR', 'ICP', 'EKF', 'Webots'],
+    repo: 'Autonomous-Navigation-and-3D-Mapping-for-Grass-Cutting-Robots-on-Inclined-Terrains',
+    links: [['Watch the simulation', 'https://youtu.be/MwyOcCSr9X8']],
+    image: { src: moose, alt: 'Team diagram showing how the filter and mapping pipeline supply terrain data to navigation.' },
   },
   {
-    slug: 'hotel-saas',
-    title: 'Recepcion.app — Multi-Tenant Hotel PMS SaaS',
-    period: '2026–present',
-    role: 'Sole engineer · SaaS product',
-    stack: ['PHP 8.3', 'Laravel 12', 'Livewire 3', 'PostgreSQL 16', 'Redis', 'Docker'],
-    summary:
-      'Multi-tenant Laravel PMS deployed on production infrastructure: database-per-tenant isolation, per-tenant encrypted guest PII with blind-index search, electronic invoicing and regulatory reporting for small hotels.',
-    highlights: [
-      '1,927 commits in 119 days — 48% of the PHP codebase is test code',
-      '1,472 tests green on the last documented full run; 205 versioned migrations',
-    ],
-    repo: null,
-    featured: false,
-    note: 'Private production system.',
+    slug: 'drive-control', title: 'Controlling an industrial motor drive',
+    category: 'AI & automation', period: '2024–25', context: 'Argos Energy Services',
+    summary: 'The manufacturer described individual CAN bytes, but the motor still needed a precise sequence of commands. I wrote a data logger and compared the traffic with the documentation.',
+    detail: 'I used a second Arduino to record the exchange, reconstructed the order of the messages and reproduced the sequence on the bench. That let me control the drive directly from an Arduino.',
+    stack: ['C', 'Arduino', 'CAN'],
+    links: [['Read the bench notes', '/blog/argos-can-reverse-engineering/']],
+    image: { src: rig, alt: 'Arduino and industrial drive wired together on the test bench.' },
   },
   {
-    slug: 'hotel-ai-chatbot',
-    title: 'AI Hotel Operations Chatbot',
-    period: '2026–present',
-    role: 'Sole engineer · Internal operations copilot',
-    stack: ['PHP 8.3', 'Laravel 11', 'PostgreSQL 16 + pgvector', 'Redis', 'Anthropic API', 'VoyageAI'],
-    summary:
-      'AI copilot microservice for hotel staff in production: answers over internal documentation via hybrid RAG and acts on the live PMS through signed, schema-validated tools.',
-    highlights: [
-      'Hybrid RAG retrieval: pgvector (HNSW) + Spanish full-text search, fused with Reciprocal Rank Fusion',
-      '16 PMS tools with human-in-the-loop confirmation for writes; hand-written Anthropic and Voyage API clients — 0 AI SDKs in composer.json',
-      'Prompt-injection defenses (fenced retrieved context, schema-validated tool inputs) and per-tenant daily cost budgets against denial-of-wallet',
-    ],
-    repo: null,
-    featured: false,
-    note: 'Private production system.',
+    slug: 'drawing-automation', title: 'From SolidWorks assemblies to drawing packs',
+    category: 'AI & automation', period: '2024–25', context: 'Argos Energy Services',
+    summary: 'I automated the repeated steps in preparing manufacturing drawings, cutting the time for a full assembly pack from hours to minutes.',
+    detail: 'I wrote scripts to create views, fill in part data and populate bills of materials, then added batch export for print-ready A3 and A4 PDFs.',
+    stack: ['SolidWorks', 'VBA', 'Python', 'COM'],
+    links: [['How the scripts work', '/blog/solidworks-drawing-automation/']],
   },
   {
-    slug: 'atenas-erp',
-    title: 'Atenas — Cloud ERP/POS',
-    period: '2026',
-    role: 'Sole engineer · Retail client project',
-    stack: ['PHP', 'Laravel', 'PostgreSQL', 'Redis', 'Playwright', 'Docker'],
-    summary:
-      'Cloud ERP/POS for a retail SME client, built phase-by-phase: barcode inventory, tiered retail/wholesale pricing, point of sale and queued electronic invoicing.',
-    highlights: [
-      'Test-to-application code ratio of 1.7:1 with an 80% coverage gate enforced in CI',
-      'Scripted operations: one-command deploy with rollback and encrypted backups with verified restores',
-    ],
-    repo: null,
-    featured: false,
-    note: 'Private client project.',
-  },
-];
-
-export const oss: Project[] = [
-  {
-    slug: 'dr-joe',
-    title: 'Dr. Joe — Academic Report Evaluator',
-    period: '2026',
-    role: 'Claude Code skill · MIT',
-    stack: ['Claude Code skill', 'Markdown', 'Prompt engineering'],
-    summary:
-      'A rigorous academic evaluator skill for Claude Code: grades coursework against a real rubric with calibrated marks and actionable feedback instead of default LLM praise.',
-    highlights: [
-      '11 evaluation protocols covering 11 academic document types, with 3 worked examples spanning the grade range (71/100 First to 38/100 Marginal Fail)',
-      '7 LLM anti-patterns explicitly blocked — prompt engineering shipped as a product, 0 lines of source code',
-    ],
-    repo: 'https://github.com/PieroJF/dr-joe',
-    featured: false,
+    slug: 'workflow-recovery', title: 'Recovering interrupted agent jobs',
+    category: 'Open source', period: '2026', context: 'Claude Workflow Resilience',
+    summary: 'A stopped reviewer and a clean review could both return zero findings. I added checks for missing output and a way to resume work without losing valid files.',
+    detail: 'I recorded each requested unit and checked its output against SHA-256 markers. In three controlled recovery drills the workflow preserved all valid files. The baseline lost work in each drill.',
+    stack: ['Claude Code', 'Bash', 'SHA-256'], repo: 'claude-workflow-resilience',
   },
   {
-    slug: 'dr-pavlov',
-    title: 'Dr. Pavlov — Thesis Examiner',
-    period: '2026',
-    role: 'Claude Code skill',
-    stack: ['Claude Code skill', 'Markdown'],
-    summary:
-      'A veteran thesis-examiner skill for Claude Code that assesses dissertations, papers and thesis chapters against a user-supplied marking rubric.',
-    highlights: [
-      'Entire product in 107 lines of Markdown (<10 KB): a 5-section report contract with a claims register and an anti-rationalization rubric gate',
-    ],
-    repo: 'https://github.com/PieroJF/dr-pavlov',
-    featured: false,
+    slug: 'closed-title', title: 'Closing the right Claude Code session',
+    category: 'Open source', period: '2026', context: 'Closed Title',
+    summary: 'I built a TypeScript plugin with an MCP tool and a slash command for naming and closing sessions.',
+    detail: 'The plugin waits for the reply to finish, verifies the rename and checks the active session again. I wrote 52 test cases for title selection, switching sessions, competing requests and failed renames.',
+    stack: ['TypeScript', 'MCP', 'Claude Code'], repo: 'closed-title',
   },
   {
-    slug: 'forging-skill',
-    title: 'Forging — Pre-Planning Router',
-    period: '2026',
-    role: 'Claude Code skill',
-    stack: ['Claude Code skill', 'Markdown', 'TDD'],
-    summary:
-      'A pre-planning router skill that decides whether an idea needs open exploration, decision grilling, or reuse of an existing spec — before any implementation plan is written.',
-    highlights: [
-      'Built test-first on prompts: 5 adversarial scenarios, 3/4 passing at baseline → 4/4 with the skill, with the TDD evidence log published in the repo',
-    ],
-    repo: 'https://github.com/PieroJF/forging-skill',
-    featured: false,
+    slug: 'robodk-fiab', title: 'Four cobots assembling an XY stage',
+    category: 'Robotics', period: '2025–26', context: 'RoboDK simulation',
+    summary: 'I designed a motorised XY stage and simulated its assembly with four ABB GoFa cobots. I organised 66 taught targets around the tools and fixtures.',
+    detail: 'To check the recovered station geometry, I compared two readings of the same file. My parser and the RoboDK API agreed on all 146 items and matched 131 pose matrices bit for bit.',
+    stack: ['RoboDK', 'Python', 'SolidWorks'], repo: 'fiab-assembly-cell-original',
+    links: [['View the animation', 'https://github.com/PieroJF/fiab-assembly-cell-original/blob/main/media/hero.gif']],
+    image: { src: table, alt: 'Exploded CAD view of the two stacked axes of my motorised stage.' },
   },
   {
-    slug: 'claude-handoff-skill',
-    title: 'Handoff — Session Relay for Claude Code',
-    period: '2026',
-    role: 'Claude Code skill · MIT',
-    stack: ['Claude Code skill', 'Markdown'],
-    summary:
-      'Session closure and relay for multi-workstream AI-agent projects: append-only handoff records that parallel sessions can consume without destroying each other’s state.',
-    highlights: [
-      'Close → resume → purge formalized as a one-way state machine over append-only artifacts',
-      '11 hard rules and 7 banned rationalizations captured from adversarial baseline testing',
-    ],
-    repo: 'https://github.com/PieroJF/claude-handoff-skill',
-    featured: false,
+    slug: 'lattice-planning', title: 'Comparing A*, RRT and PRM',
+    category: 'Robotics', period: '2026', context: 'Individual planning study',
+    summary: 'I implemented three motion planners for a differential-drive robot, generated trajectories and exported paths for use with ROS 2 Nav2.',
+    detail: 'While documenting the experiment, I found that an inconsistent map scale invalidated part of the comparison. I also found cases where the angular velocity exceeded its nominal limit. The write-up explains what each result can support.',
+    stack: ['Python', 'A*', 'RRT', 'PRM'], repo: 'lattice-motion-planning-ros2',
+    links: [['Read the comparison', '/blog/lattice-planning-comparison/']],
+    image: { src: map, alt: 'Start, goal and five rectangular obstacles on the motion planning test map.' },
   },
   {
-    slug: 'panoptes',
-    title: 'Panoptes — Single-File Gym Tracker',
-    period: '2026',
-    role: 'Single-file web app · MIT',
-    stack: ['HTML', 'CSS', 'JavaScript'],
-    summary:
-      'Minimalist gym routine tracker shipped as one self-contained HTML file — offline-first, no build step, no dependencies.',
-    highlights: [
-      '945 lines of hand-written HTML/CSS/JS in a single ~33 KB file — 0 dependencies, 0 build tools',
-      '78 trackable exercises across a 7-day routine; 27 CSS custom properties as the design-token system',
-    ],
-    repo: 'https://github.com/PieroJF/panoptes',
-    featured: false,
+    slug: 'hotel-saas', title: 'A booking platform for multiple hotels',
+    category: 'Software', period: '2026', context: 'Product development',
+    summary: 'I redesigned the single-hotel workflow so multiple properties can manage their own reservations, guest records and invoicing.',
+    detail: 'I built tools to transfer and check existing records while keeping each hotel’s data separate. A documented full test run passed 1,472 tests.',
+    stack: ['Laravel', 'Livewire', 'PostgreSQL', 'Docker'],
   },
   {
-    slug: 'fiab-assembly-cell-original',
-    title: 'FIAB Assembly Cell — Original Coursework',
-    period: '2025–2026',
-    role: 'Coursework as submitted · MIT',
-    stack: ['Python', 'RoboDK', 'SolidWorks'],
-    summary:
-      'The as-submitted coursework behind the FIAB cell: full mechanical design, the graded RoboDK station, and control logic recovered from the station binary.',
-    highlights: [
-      '41 CAD files (SolidWorks/STEP/STL), the graded station and 656 lines of recovered Python, published with 784 lines of forensic recovery documentation',
-    ],
-    repo: 'https://github.com/PieroJF/fiab-assembly-cell-original',
-    featured: false,
+    slug: 'retail', title: 'Retail checkout and inventory',
+    category: 'Software', period: '2026', context: 'Independent client work',
+    summary: 'A salesperson can prepare an order while a cashier takes payment and a warehouse colleague handles stock. I built a point-of-sale system around those handovers.',
+    detail: 'I added barcode intake by phone or scanner, tracked which price applied to each sale and separated checkout from electronic invoicing so staff can follow up a rejected invoice.',
+    stack: ['Laravel', 'PostgreSQL', 'Redis', 'Playwright'],
+  },
+  {
+    slug: 'execution', title: 'Resuming a plan across coding agents',
+    category: 'Open source', period: '2026', context: 'FIWB',
+    summary: 'I built a workflow that orders tasks by dependency, records progress in Git and pauses for decisions that need explicit approval.',
+    detail: 'A seven-task test plan exercised 23 agent dispatches. Five tasks ran in order and two paused for a decision. I also checked that both Claude Code and Codex CLI could discover the workflow.',
+    stack: ['Claude Code', 'Codex', 'Bash', 'PowerShell'], repo: 'fuck-it-we-ball',
+  },
+  {
+    slug: 'forging-skill', title: 'Catching contradictions in a design brief',
+    category: 'Open source', period: '2026', context: 'Forging',
+    summary: 'I built a review step to catch conflicting requirements before a coding agent starts an implementation plan.',
+    detail: 'The original multiple-choice test gave away the expected answer. I replaced it with open-ended scenarios. The tool handled all four cases, including the contradiction missed by the baseline.',
+    stack: ['Claude Code', 'Behaviour tests'], repo: 'forging-skill',
+  },
+  {
+    slug: 'academic-tools', title: 'Checking reports against a rubric',
+    category: 'Open source', period: '2026', context: 'Dr. Joe and Dr. Pavlov',
+    summary: 'I built two feedback tools that ask for the assessment criteria and distinguish a verified source from a citation they could not check.',
+    detail: 'I wrote Python contract tests for both tools. One handles coursework and revisions. The other requires the official rubric before assigning a dissertation mark.',
+    stack: ['Python', 'Claude Code', 'Codex'],
+    links: [['Dr. Joe on GitHub', 'https://github.com/PieroJF/dr-joe'], ['Dr. Pavlov on GitHub', 'https://github.com/PieroJF/dr-pavlov']],
+  },
+  {
+    slug: 'panoptes', title: 'An offline workout tracker',
+    category: 'Software', period: '2026', context: 'Panoptes',
+    summary: 'I built a mobile workout tracker in a single HTML file. It shows the day’s exercises and keeps the week’s progress on the device.',
+    detail: 'I used local storage so the tracker works without an account. Starting a new week resets the record. The app is about 33 kB and needs no build step.',
+    stack: ['HTML', 'CSS', 'JavaScript'], repo: 'panoptes',
   },
 ];

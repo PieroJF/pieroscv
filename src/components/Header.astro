@@ -1,29 +1,18 @@
 ---
-const links = [
-  { href: '/projects', label: 'Projects' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/cv', label: 'CV' },
-];
-const current = Astro.url.pathname;
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+const links = ['Projects', 'Blog', 'CV'];
+const current = Astro.url.pathname.split('/')[1];
 ---
-<header class="mx-auto max-w-5xl px-6 pt-8">
-  <nav aria-label="Main navigation" class="flex items-baseline justify-between border-b border-(--color-hairline) pb-4">
-    <a href="/" class="font-(family-name:--font-display) text-lg font-semibold tracking-tight">PF<span class="text-(--color-accent)">.</span></a>
-    <ul class="flex gap-6 text-sm">
-      {links.map((l) => (
-        <li>
-          <a
-            href={l.href}
-            aria-current={current.startsWith(l.href) ? 'page' : undefined}
-            class:list={[
-              'border-b-2 pb-1 transition-colors hover:text-(--color-accent)',
-              current.startsWith(l.href)
-                ? 'border-(--color-accent) font-semibold text-(--color-ink)'
-                : 'border-transparent',
-            ]}
-          >{l.label}</a>
-        </li>
-      ))}
-    </ul>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <nav aria-label="Main navigation" class="wrap">
+    <a href="/" class="logo" aria-label="Piero Flores, home"><img src="/favicon.svg" alt="" width="47" height="32" /></a>
+    {links.map(label => (
+      <a href={`/${label.toLowerCase()}/`} aria-current={current === label.toLowerCase() ? 'page' : undefined}>{label}</a>
+    ))}
+    <a class="contact" href={`mailto:${profile.email}`} aria-label="Get in touch by email">
+      <span>Get in touch</span><Icon name="mail" size={17} />
+    </a>
   </nav>
 </header>

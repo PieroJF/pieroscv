@@ -1,35 +1,73 @@
 ---
 import Base from '../layouts/Base.astro';
-import SectionHeading from '../components/SectionHeading.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { projects, oss } from '../data/projects';
-
-const featured = projects.filter((p) => p.featured);
-const other = projects.filter((p) => !p.featured);
+import Icon from '../components/Icon.astro';
+import { projects, topics } from '../data/projects';
 ---
-<Base
-  title="Projects — Piero Flores"
-  description="Robotics, automation and metrology projects: laser triangulation metrology, QArm manipulation, autonomous navigation, industrial assembly automation."
->
-  <section class="pt-16">
-    <h1 class="font-(family-name:--font-display) text-4xl font-bold tracking-tight">Projects</h1>
-    <p class="mt-3 max-w-2xl text-(--color-muted)">
-      Selected engineering work. More at <a class="text-(--color-ink) underline decoration-(--color-accent) underline-offset-2 transition-colors hover:text-(--color-accent)" href="https://github.com/PieroJF">github.com/PieroJF</a>.
-    </p>
-  </section>
-
-  <section class="mt-12" aria-labelledby="core-heading">
-    <SectionHeading index="01" title="Core robotics" />
-    <div class="mt-2 space-y-10 pt-4">{featured.map((p) => <ProjectCard project={p} />)}</div>
-  </section>
-
-  <section class="mt-16" aria-labelledby="more-heading">
-    <SectionHeading index="02" title="More work" />
-    <div class="mt-2 space-y-10 pt-4">{other.map((p) => <ProjectCard project={p} />)}</div>
-  </section>
-
-  <section class="mt-16" aria-labelledby="oss-heading">
-    <SectionHeading index="03" title="Open source & tooling" />
-    <div class="mt-2 space-y-10 pt-4">{oss.map((p) => <ProjectCard project={p} />)}</div>
-  </section>
+<Base title="Projects | Piero Flores" description="Explore work in AI automation, industrial robotics, business software and open source, with videos, code and engineering notes.">
+  <div class="wrap">
+    <div class="page-intro">
+      <h1>Projects</h1>
+      <p>What I built, how I tested it and what happened in practice.</p>
+    </div>
+    <div class="tools" hidden>
+      <div class="filters" role="group" aria-label="Filter projects">
+        {['All', ...topics].map(label=><button type="button" aria-pressed={label==='All'?'true':'false'}>{label}</button>)}
+      </div>
+      <label class="search"><Icon name="search"/><input type="search" aria-label="Search projects" placeholder="Search projects" /></label>
+    </div>
+    <p class="count" role="status">{projects.length} projects</p>
+    <p class="empty" hidden>No matching projects. <button type="button" class="more">Clear filters</button></p>
+    {projects.map(p=><ProjectCard project={p}/>)}
+    <a class="more to-top" href="#main">Back to top ↑</a>
+  </div>
+<script>
+  const tools = document.querySelector<HTMLElement>('.tools')!;
+  const buttons = [...tools.querySelectorAll('button')];
+  const search = tools.querySelector('input')!;
+  const empty = document.querySelector<HTMLElement>('.empty')!;
+  const count = document.querySelector<HTMLElement>('.count')!;
+  const items = [...document.querySelectorAll<HTMLElement>('.project')].map(el => ({
+    el, text: el.textContent!.replace(/\s+/g, ' ').toLowerCase()
+  }));
+  let topic = 'All';
+  function apply() {
+    let visible = 0;
+    const words = search.value.toLowerCase().trim().split(/\s+/);
+    for (const {el,text} of items) {
+      el.hidden = !(topic === 'All' || el.dataset.category === topic) || !words.every(w=>text.includes(w));
+      if (!el.hidden) visible++;
+    }
+    buttons.forEach(b=>b.setAttribute('aria-pressed', String(b.textContent===topic)));
+    count.textContent = visible + (visible === 1 ? ' project' : ' projects');
+    empty.hidden = visible !== 0;
+  }
+  function update() {
+    const url = new URL(location.href);
+    url.hash = '';
+    if (topic==='All') url.searchParams.delete('area');
+    else url.searchParams.set('area',topic);
+    if (search.value) url.searchParams.set('q',search.value);
+    else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+    apply();
+  }
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    topic = buttons.find(b=>b.textContent===params.get('area'))?.textContent || 'All';
+    search.value = params.get('q') || '';
+    apply();
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.classList.contains('project')) {
+      if (target.hidden) { topic='All'; search.value=''; apply(); }
+      target.scrollIntoView();
+    }
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>{topic=b.textContent!; update();}));
+  search.addEventListener('input',update);
+  empty.querySelector('button')!.addEventListener('click',()=>{topic='All'; search.value=''; update(); search.focus();});
+  tools.hidden = false;
+  restore();
+  window.addEventListener('hashchange',restore);
+</script>
 </Base>

@@ -1,0 +1,19 @@
+---
+const paths = {
+  arrow: 'M4 12h16m-7-7 7 7-7 7',
+  upRight: 'M5 19 19 5M6 5h13v13',
+  document: 'M6 2.5h8l5 5V21H5V2.5h1M14 3v5h5M9 12h6M9 16h6',
+  pin: 'M19.5 10c0 5-7.5 11.5-7.5 11.5S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
+  play: 'M6 4v16l13-8z',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+  github: 'M9 21v-3.5c-4 .8-4-1.8-5.5-2.3M15 21v-3a3.4 3.4 0 0 0-1-2.7c3-.4 6-1.4 6-6a5 5 0 0 0-1.5-3.6 4.8 4.8 0 0 0 0-3.6S17.3 1.7 14.6 3a11.6 11.6 0 0 0-5.2 0C6.7 1.7 5.5 2.1 5.5 2.1a4.8 4.8 0 0 0 0 3.6A5 5 0 0 0 4 9.3c0 4.6 3 5.6 6 6A3.4 3.4 0 0 0 9 18',
+  linkedin:'M4 9v11M4 4v.3M9.5 20V9m0 5a5 5 0 0 1 10 0v6',
+};
+interface Props { name: keyof typeof paths; size?: number }
+const { name, size = 18 } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={name === 'linkedin' ? 3 : 1.8} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d={paths[name]} />
+</svg>
