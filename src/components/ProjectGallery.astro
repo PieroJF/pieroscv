@@ -1,0 +1,32 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { Project, ProjectImage } from '../data/projects';
+import Icon from './Icon.astro';
+interface Props { project: Project; cover: ProjectImage }
+const { project, cover } = Astro.props;
+const images = [cover, ...(project.gallery ?? [])];
+const large = await Promise.all(images.map(async ({ src }) =>
+  src.format === 'svg' ? src.src : (await getImage({
+    src, width: Math.min(src.width, 1600), format: 'webp', quality: 90
+  })).src
+));
+---
+<figure class="gallery">
+  <a class="preview" href={large[0]} aria-label={`Enlarge image of ${project.title}`}>
+    {cover.src.format === 'svg' ?
+      <img src={cover.src.src} alt={cover.alt} width={cover.src.width} height={cover.src.height} loading="lazy" /> :
+      <Image src={cover.src} alt={cover.alt} widths={[360, 720, 1080]} sizes="(max-width: 720px) 90vw, 330px" />}
+    <span class="expand"><Icon name="expand" size={17}/>{images.length > 1 && `${images.length} images`}</span>
+  </a>
+  {project.slug === 'atelier-metrology' && (
+    <figcaption>MSc thesis, figures 2 and 4. Optical geometry and simulated results.</figcaption>
+  )}
+  {images.slice(1).map(({alt}, i) => <a hidden href={large[i+1]} data-caption={alt}></a>)}
+</figure>
+<style>
+  figcaption { font-size: .875rem; line-height: 1.45; margin-top: .6rem; color: var(--color-muted); }
+  .preview { display: block; position: relative; overflow: hidden; border-radius: 12px; background: var(--wash); cursor: zoom-in; }
+  .preview img { display: block; }
+  .expand { position: absolute; right: 8px; bottom: 8px; display: flex; align-items: center; gap: .35rem; background: #0b2339eb; color: white; padding: 7px 9px; font-size: .8rem; font-weight: 550; border-radius: 7px; }
+  .preview:is(:focus-visible,:hover) .expand { background: var(--color-accent); }
+</style>

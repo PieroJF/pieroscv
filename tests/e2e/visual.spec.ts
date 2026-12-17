@@ -20,6 +20,8 @@ const pages = [
 for (const vp of viewports) {
   for (const p of pages) {
     test(`visual: ${p.name} @ ${vp.name}`, async ({ page }) => {
+      // Compare settled layouts. The motion tests cover the animated transitions.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto(p.path);
       await page.waitForLoadState('networkidle');

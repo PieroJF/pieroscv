@@ -1,5 +1,13 @@
 import type { ImageMetadata } from 'astro';
 import trajectory from '../assets/projects/qarm/trajectory-3d.png';
+import qarm from '../assets/projects/qarm/banana.jpg';
+import lab from '../assets/projects/qarm/lab.jpg';
+import grasp from '../assets/projects/qarm/grasp.jpg';
+import geometry from '../assets/projects/atelier/fig_F2_triangulation_geometry.png';
+import pipeline from '../assets/projects/atelier/fig_F4_pipeline.png';
+import hillside from '../assets/projects/moose/hillside.jpg';
+import trees from '../assets/projects/moose/trees.jpg';
+import lidar from '../assets/projects/moose/lidar.jpg';
 import cell from '../assets/projects/fred-factory/station-photo.png';
 import table from '../assets/projects/robodk/cad-iso.png';
 import map from '../assets/projects/lattice/obstacle-map.png';
@@ -7,6 +15,7 @@ import moose from '../assets/projects/moose/architecture.png';
 import rig from '../assets/projects/argos/rig-photo.jpg';
 
 export const topics = ['AI & automation', 'Robotics', 'Software', 'Open source'] as const;
+export type ProjectImage = { src: ImageMetadata; alt: string };
 export type Project = {
   slug: string;
   title: string;
@@ -18,7 +27,8 @@ export type Project = {
   stack: string[];
   repo?: string;
   links?: [string, string][];
-  image?: { src: ImageMetadata; alt: string };
+  image?: ProjectImage;
+  gallery?: ProjectImage[];
   featured?: boolean;
 };
 
@@ -56,15 +66,24 @@ export const projects: Project[] = [
     stack: ['Python', 'OpenCV', 'RealSense D415', 'Vosk'],
     repo: 'Robot-qarm-fruit-sorting',
     links: [['Watch the demo', 'https://www.youtube.com/watch?v=Ie2_2Y-FOgI'], ['Calibration notes', '/blog/qarm-camera-calibration-debugging/'], ['Quanser showcase', 'https://github.com/quanser/Quanser_Academic_Resources/tree/dev-windows/8_user_content/1_education/University%20of%20Birmingham_Applied%20Robotics_PieroFlores_QArm_FruitSorting']],
-    image: { src: trajectory, alt: 'Paths of the robot gripper to three baskets during a sorting cycle.' },
+    image: { src: qarm, alt: 'The Quanser QArm lifts a banana from the sorting table in our Birmingham lab.' },
+    gallery: [
+      { src: lab, alt: 'The complete arm and the wrist camera feed during a pick.' },
+      { src: grasp, alt: 'The gripper lifts a tomato clear of the other fruit.' },
+      { src: trajectory, alt: 'Paths of the robot gripper to three baskets during a sorting cycle.' },
+    ],
   },
   {
     slug: 'atelier-metrology', title: 'Laser inspection of steel cylinders',
-    category: 'Robotics', period: '2026', context: 'Individual MSc thesis',
+    category: 'Robotics', period: '2026', context: 'MSc thesis, design and simulation',
     summary: 'How close can a measurement be to a tolerance limit before the decision becomes uncertain? I designed a laser inspection machine and wrote its measurement pipeline.',
-    detail: 'For a 254 µm part tolerance, I set a design target of 25 µm expanded uncertainty (k=2). I modelled 11 sources of error, compared uncertainty propagation with Monte Carlo runs and designed a 43-part assembly. The pipeline passed 180 software tests. The public example uses synthetic measurements.',
+    detail: 'For a 254 µm part tolerance, I set a design target of 25 µm expanded uncertainty (k=2). I modelled 11 sources of error, compared uncertainty propagation with Monte Carlo runs and designed a 43-part assembly. The pipeline passed 180 software tests. I evaluated the design in simulation. No physical prototype was built.',
     stack: ['Python', 'SolidWorks', 'ROS 2', 'Gazebo', 'pytest'],
     repo: 'Atelier-Project---Optical-metrology-3D-laser-scanning',
+    image: { src: geometry, alt: 'MSc thesis, Figure 2 (p. 12). Laser triangulation geometry and separation of spindle motion from part form error.' },
+    gallery: [
+      { src: pipeline, alt: 'MSc thesis, Figure 4 (p. 14). Simulated laser profile, reconstructed cross-section and residuals from the fitted circle.' },
+    ],
     links: [['Uncertainty study', 'https://github.com/PieroJF/Atelier-Project---Optical-metrology-3D-laser-scanning/blob/main/docs/uncertainty-primer.md']],
   },
   {
@@ -78,11 +97,16 @@ export const projects: Project[] = [
     slug: 'moose-navigation', title: 'Terrain mapping for a Clearpath Moose',
     category: 'Robotics', period: '2025–26', context: 'Webots simulation',
     summary: 'A clear route on a flat map can still cross a dangerous slope. I built a C pipeline that turns LiDAR scans into terrain costs for our team’s path planner.',
-    detail: 'I registered scans and mapped slope and roughness onto a 200 × 200 elevation grid. The team processed over 4,735 scans and 800,000 points in Webots. I co-developed the six-state extended Kalman filter. A teammate built the slope-aware A* planner.',
+    detail: 'I registered scans and mapped slope and roughness onto a 200 × 200 elevation grid. The team processed over 4,735 scans and 800,000 points in Webots. I wrote the six-state extended Kalman filter. A teammate built the slope-aware A* planner.',
     stack: ['C', 'LiDAR', 'ICP', 'EKF', 'Webots'],
     repo: 'Autonomous-Navigation-and-3D-Mapping-for-Grass-Cutting-Robots-on-Inclined-Terrains',
     links: [['Watch the simulation', 'https://youtu.be/MwyOcCSr9X8']],
-    image: { src: moose, alt: 'Team diagram showing how the filter and mapping pipeline supply terrain data to navigation.' },
+    image: { src: hillside, alt: 'The eight-wheeled Clearpath Moose on a slope in our Webots simulation.' },
+    gallery: [
+      { src: trees, alt: 'The simulated Moose approaches trees on uneven terrain.' },
+      { src: lidar, alt: 'LiDAR point cloud of the simulated terrain after five minutes of scanning.' },
+      { src: moose, alt: 'Our team diagram showing how the filter and mapping pipeline supply terrain data to navigation.' },
+    ],
   },
   {
     slug: 'drive-control', title: 'Controlling an industrial motor drive',

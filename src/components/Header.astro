@@ -9,7 +9,7 @@ const current = Astro.url.pathname.split('/')[1];
   <nav aria-label="Main navigation" class="wrap">
     <a href="/" class="logo" aria-label="Piero Flores, home"><img src="/favicon.svg" alt="" width="47" height="32" /></a>
     {links.map(label => (
-      <a href={`/${label.toLowerCase()}/`} aria-current={current === label.toLowerCase() ? 'page' : undefined}>{label}</a>
+      <a class="nav-link" href={`/${label.toLowerCase()}/`} aria-current={current === label.toLowerCase() ? 'page' : undefined}>{label}</a>
     ))}
     <a class="contact" href={`mailto:${profile.email}`} aria-label="Get in touch by email">
       <span>Get in touch</span><Icon name="mail" size={17} />

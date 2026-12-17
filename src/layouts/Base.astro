@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/motion.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { CF_BEACON_TOKEN } from '../data/analytics';
@@ -31,7 +32,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}></script>
     )}
   </head>
-  <body class="min-h-dvh antialiased">
+  <body id="top" class="min-h-dvh antialiased">
     <Header />
     <main id="main" tabindex="-1"><slot /></main>
     <Footer />

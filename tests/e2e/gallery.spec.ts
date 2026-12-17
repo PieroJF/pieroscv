@@ -1,0 +1,77 @@
+import { test, expect } from '@playwright/test';
+
+for (const width of [320, 1440]) {
+  test(`project galleries work at ${width}px with buttons and a keyboard`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/projects/');
+    const dialog = page.getByRole('dialog');
+    for (const [id, total] of [['qarm-fruit-sorting', 4], ['moose-navigation', 4], ['atelier-metrology', 2], ['fred-factory', 1]] as const) {
+      const opener = page.locator(`#${id} .preview`);
+      await opener.click();
+      await expect(dialog).toBeVisible();
+      const next = dialog.getByRole('button', { name: 'Next image' });
+      await expect(next).toBeVisible({ visible: total > 1 });
+      const photos = new Set();
+      for (let n = 0; n < total; n++) {
+        const img = dialog.getByRole('img');
+        if (total > 1) await expect(dialog.locator('.step span')).toHaveText(`${n + 1} / ${total}`);
+        await img.evaluate((el: HTMLImageElement) => el.decode());
+        const name = await img.getAttribute('alt');
+        expect(name).toBeTruthy();
+        photos.add(name);
+        await expect(dialog.getByRole('status')).toHaveText(name!);
+        const bounds = await img.boundingBox();
+        expect(bounds!.width).toBeLessThanOrEqual(width);
+        if (total > 1) await next.click();
+      }
+      expect(photos.size).toBe(total);
+      if (total > 1) {
+        await page.keyboard.press('ArrowLeft');
+        await expect(dialog.getByText(`${total} / ${total}`)).toBeVisible();
+        await page.keyboard.press('ArrowRight');
+        await expect(dialog.getByText(`1 / ${total}`)).toBeVisible();
+      }
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(opener).toBeFocused();
+    }
+  });
+}
+
+test('thesis figures identify their source and simulation, and work without media stays text only', async ({page}) => {
+  await page.goto('/projects/');
+  const project = page.locator('#atelier-metrology');
+  await expect(project.locator('figcaption')).toContainText('MSc thesis, figures 2 and 4');
+  await expect(project.locator('figcaption')).toContainText('simulated results');
+  await expect(project.locator('.preview img')).toHaveAttribute('alt', /Figure 2 /);
+  await expect(project.locator('[data-caption]')).toHaveAttribute('data-caption', /Figure 4 .*Simulated/);
+  await page.goto('/');
+  for (const slug of ['purchase-orders', 'hotel-ai-chatbot']) {
+    const item = page.locator('.case-link[href$="#' + slug + '"]');
+    await expect(item).toBeVisible();
+    await expect(item.locator('.case-art, img')).toHaveCount(0);
+  }
+});
+
+test('nonempty project results can be reset without reloading', async ({page}) => {
+  await page.goto('/projects/');
+  await page.getByRole('button', {name:'Robotics'}).click();
+  await page.getByRole('searchbox').fill('Moose');
+  await expect(page.locator('.count')).toHaveText('1 project');
+  await page.getByRole('button',{name:'Clear filters'}).click();
+  await expect(page.locator('.count')).toHaveText('19 projects');
+  await expect(page.getByRole('searchbox')).toBeFocused();
+  expect(new URL(page.url()).search).toBe('');
+});
+
+test('copy email gives feedback without opening a mail app', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name:'Copy email address' }).click();
+  await expect(page.locator('.copy-result')).toHaveText('Email copied');
+  expect(await page.locator('body').getAttribute('data-copied')).toEqual(await page.locator('.email').innerText());
+});
