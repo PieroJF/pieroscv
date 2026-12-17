@@ -4,6 +4,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import Robot from '../components/Robot.astro';
 import Featured from '../components/Featured.astro';
 import Icon from '../components/Icon.astro';
+import ProfileLinks from '../components/ProfileLinks.astro';
 import PostList from '../components/PostList.astro';
 import { projects } from '../data/projects';
 import { profile, experience } from '../data/profile';
@@ -30,13 +31,12 @@ const person = {
         <h1 id="name">Piero Flores</h1>
         <p class="role">{current.title} at {current.company}</p>
         <p class="pitch">I’m a mechatronics engineer with an MSc in Robotics. I’ve programmed assembly robots and built AI tools for purchase orders and hotel bookings.</p>
-        <div class="actions">
-          <a class="btn" href="/projects/">Explore projects <Icon name="arrow"/></a>
-          <a class="btn outline" href="/cv/"><Icon name="document"/>View CV</a>
-        </div>
-        <div class="social">
-          <a href={profile.github} rel="me"><Icon name="github" />GitHub</a>
-          <a href={profile.linkedin} rel="me"><Icon name="linkedin" size={16}/>LinkedIn</a>
+        <div class="hero-links">
+          <div class="actions">
+            <a class="btn" href="/projects/">Explore projects <Icon name="arrow"/></a>
+            <a class="btn secondary" href="/cv/"><Icon name="document"/>View CV</a>
+          </div>
+          <ProfileLinks />
         </div>
       </div>
       <Robot />
@@ -45,7 +45,7 @@ const person = {
   <section class="wrap block-section" aria-labelledby="featured">
     <SectionHeading id="featured" title="Featured work" href="/projects/" label="All projects" />
     <div class="featured-grid">
-      {projects.filter(p=>p.featured).map(p=><Featured project={p} />)}
+      {projects.filter(p=>p.featured).sort((a,b)=>Number(!!b.image)-Number(!!a.image)).map(p=><Featured project={p} />)}
     </div>
   </section>
   <section class="wrap block-section" aria-labelledby="notes">

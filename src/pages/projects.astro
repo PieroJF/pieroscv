@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import ImageViewer from '../components/ImageViewer.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Icon from '../components/Icon.astro';
 import { projects, topics } from '../data/projects';
@@ -16,16 +17,20 @@ import { projects, topics } from '../data/projects';
       </div>
       <label class="search"><Icon name="search"/><input type="search" aria-label="Search projects" placeholder="Search projects" /></label>
     </div>
-    <p class="count" role="status">{projects.length} projects</p>
-    <p class="empty" hidden>No matching projects. <button type="button" class="more">Clear filters</button></p>
+    <div class="results">
+      <p class="count" role="status">{projects.length} projects</p>
+      <button class="more reset" type="button" hidden>Clear filters</button>
+    </div>
+    <p class="empty" hidden>No matches. Try a different project name or technology.</p>
     {projects.map(p=><ProjectCard project={p}/>)}
-    <a class="more to-top" href="#main">Back to top ↑</a>
   </div>
+  <ImageViewer />
 <script>
   const tools = document.querySelector<HTMLElement>('.tools')!;
   const buttons = [...tools.querySelectorAll('button')];
   const search = tools.querySelector('input')!;
   const empty = document.querySelector<HTMLElement>('.empty')!;
+  const reset = document.querySelector<HTMLButtonElement>('.reset')!;
   const count = document.querySelector<HTMLElement>('.count')!;
   const items = [...document.querySelectorAll<HTMLElement>('.project')].map(el => ({
     el, text: el.textContent!.replace(/\s+/g, ' ').toLowerCase()
@@ -41,6 +46,7 @@ import { projects, topics } from '../data/projects';
     buttons.forEach(b=>b.setAttribute('aria-pressed', String(b.textContent===topic)));
     count.textContent = visible + (visible === 1 ? ' project' : ' projects');
     empty.hidden = visible !== 0;
+    reset.hidden = topic === 'All' && !search.value;
   }
   function update() {
     const url = new URL(location.href);
@@ -65,7 +71,7 @@ import { projects, topics } from '../data/projects';
   }
   buttons.forEach(b=>b.addEventListener('click',()=>{topic=b.textContent!; update();}));
   search.addEventListener('input',update);
-  empty.querySelector('button')!.addEventListener('click',()=>{topic='All'; search.value=''; update(); search.focus();});
+  reset.addEventListener('click',()=>{topic='All'; search.value=''; update(); search.focus();});
   tools.hidden = false;
   restore();
   window.addEventListener('hashchange',restore);
