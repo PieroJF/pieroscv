@@ -1,8 +1,12 @@
 name: Update visual baselines
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [portfolio-verified-media]
 
 jobs:
   update:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'test: refresh Linux portfolio snapshots'
     runs-on: ubuntu-latest
     permissions:
       contents: write

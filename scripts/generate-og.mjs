@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/*', async route=>{
     const url = new URL(route.request().url());
     if (url.hostname !== 'localhost' || !/^\/_astro\/[A-Za-z0-9_.-]+\.(css|woff2)$/.test(url.pathname))
