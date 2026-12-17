@@ -1,0 +1,141 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog class="viewer" aria-label="Project images">
+  <div class="viewer-head">
+    <strong></strong>
+    <button type="button" aria-label="Close gallery" autofocus><Icon name="close" size={24}/></button>
+  </div>
+  <div class="viewer-art"><img alt="" /></div>
+  <div class="viewer-controls">
+    <p role="status" aria-live="polite"></p>
+    <div class="step">
+      <button type="button" aria-label="Previous image"><Icon name="arrow" size={22}/></button>
+      <span></span>
+      <button type="button" aria-label="Next image"><Icon name="arrow" size={22}/></button>
+    </div>
+  </div>
+</dialog>
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('.viewer')!;
+  const art = viewer.querySelector<HTMLElement>('.viewer-art')!;
+  const picture = viewer.querySelector('img')!;
+  const caption = viewer.querySelector('p')!;
+  const controls = viewer.querySelector<HTMLElement>('.step')!;
+  const [close, previous, next] = viewer.querySelectorAll('button');
+  let slides: HTMLAnchorElement[] = [];
+  let current = 0;
+  let request = 0;
+  let transition: Animation | undefined;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function resetTransition() {
+    transition?.cancel();
+    transition = undefined;
+    art.style.backgroundImage = '';
+  }
+
+  async function show(index: number) {
+    const id = ++request;
+    const direction = Math.sign(index - current);
+    current = (index + slides.length) % slides.length;
+    const slide = slides[current];
+    if (viewer.open && slide.href !== picture.src) {
+      // Keep the previous frame and caption together until the next one is ready.
+      const incoming = new Image();
+      incoming.src = slide.href;
+      await incoming.decode().catch(() => {}); // Fall back to the image's alt text on failure.
+      if (id !== request || !viewer.open) return;
+      resetTransition();
+      if (!reduced.matches && picture.naturalWidth && incoming.naturalWidth) {
+        art.style.backgroundImage = `url(${JSON.stringify(picture.src)})`;
+        transition = picture.animate([
+          { opacity: 0, transform: `translateX(${direction * 16}px)` },
+          { opacity: 1, transform: 'translateX(0)' },
+        ], { duration: 250, easing: 'cubic-bezier(.22,.68,.26,1)' });
+        transition.onfinish = e => { if (e.target === transition) resetTransition(); };
+      }
+    }
+    picture.alt = slide.dataset.caption ?? slide.querySelector('img')!.alt;
+    picture.src = slide.href;
+    caption.textContent = picture.alt;
+    controls.hidden = slides.length === 1;
+    controls.querySelector('span')!.textContent = `${current + 1} / ${slides.length}`;
+  }
+  document.querySelectorAll<HTMLAnchorElement>('.gallery .preview').forEach(opener => {
+    opener.addEventListener('click', e => {
+      if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || !viewer.showModal) return;
+      e.preventDefault();
+      slides = [...opener.closest('figure')!.querySelectorAll('a')];
+      viewer.querySelector('strong')!.textContent = opener.closest('article')!.querySelector('h2')!.textContent;
+      show(0);
+      viewer.showModal();
+    });
+  });
+  close.addEventListener('click', () => viewer.close());
+  previous.addEventListener('click', () => show(current - 1));
+  next.addEventListener('click', () => show(current + 1));
+  let start: Touch | undefined;
+  art.addEventListener('touchstart', e => {
+    start = e.touches.length === 1 && slides.length > 1 ? e.touches[0] : undefined;
+  }, { passive: true });
+  art.addEventListener('touchcancel', () => { start = undefined; });
+  art.addEventListener('touchend', e => {
+    const origin = start;
+    start = undefined;
+    if (!origin || e.touches.length) return;
+    const end = e.changedTouches[0];
+    const dx = end.clientX - origin.clientX;
+    const dy = end.clientY - origin.clientY;
+    if (Math.abs(dx) >= 44 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+      show(current - Math.sign(dx));
+    }
+  }, { passive: true });
+  viewer.addEventListener('close', () => {
+    request++;
+    start = undefined;
+    resetTransition();
+  });
+  reduced.addEventListener('change', resetTransition);
+  viewer.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      show(current + (e.key === 'ArrowRight' ? 1 : -1));
+    }
+  });
+  viewer.addEventListener('click', e => {
+    if (e.target !== viewer) return;
+    const box = viewer.getBoundingClientRect();
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) viewer.close();
+  });
+</script>
+<style>
+  :global(html:has(.viewer[open])) { overflow: hidden; }
+  .viewer { margin: auto; width: min(94vw, 1100px); max-height: 94dvh; padding: 0; border-radius: 16px; background: white; color: var(--color-ink); }
+  .viewer::backdrop { background: #071b2dd9; }
+  @media (prefers-reduced-motion: no-preference) {
+    .viewer[open] { animation: gallery-in 230ms cubic-bezier(.22,.68,.26,1); }
+    .viewer[open]::backdrop { animation: backdrop-in 190ms ease-out; }
+  }
+  @keyframes gallery-in { from { opacity: 0; transform: translateY(8px) scale(.99); } }
+  @keyframes backdrop-in { from { opacity: 0; } }
+  .viewer-head,.viewer-controls,.step { display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
+  .viewer-head,.viewer-controls { padding: 14px clamp(14px,2vw,26px); }
+  .viewer-head strong { font-family: var(--font-display); font-size: clamp(1.1rem,2vw,1.45rem); letter-spacing: -.035em; line-height: 1.2; }
+  .viewer-art { display: grid; place-items: center; background: #eff5f7 center / contain no-repeat; height: min(57vw, 62dvh, 630px); overflow: hidden; touch-action: pan-y pinch-zoom; }
+  .viewer-art img { width: 100%; height: 100%; min-height: 0; object-fit: contain; background-color: inherit; }
+  .viewer button { display: grid; place-items: center; width: 46px; height: 46px; flex: none; background: var(--wash); border: 1px solid var(--color-hairline); border-radius: 50%; }
+  .viewer button:hover { background: var(--color-accent); color: white; }
+  .step { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .step button:first-child :global(svg) { transform: rotate(180deg); }
+  .viewer p { color: var(--color-muted); line-height: 1.5; }
+  @media (max-width: 640px) {
+    .viewer-controls { flex-direction: column; font-size: .92rem; }
+    .step { width: 100%; }
+    .viewer-art { height: min(64vw, 50dvh); }
+  }
+  @media (max-height: 480px) {
+    .viewer-art { height: 45dvh; }
+    .viewer-head,.viewer-controls { padding-block: 6px; }
+  }
+</style>

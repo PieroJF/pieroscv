@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+const profiles = [
+  { icon: 'github', label: 'GitHub', url: profile.github },
+  { icon: 'linkedin', label: 'LinkedIn', url: profile.linkedin },
+] as const;
+---
+<div class="social">
+  {profiles.map(({ icon, label, url }) => (
+    <a href={url} class:list={['profile-link', icon]} rel="me">
+      <Icon name={icon} size={24} />{label}<Icon name="upRight" size={16} />
+    </a>
+  ))}
+</div>

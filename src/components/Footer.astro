@@ -1,18 +1,53 @@
 ---
 import { profile } from '../data/profile';
 import Icon from './Icon.astro';
+import ProfileLinks from './ProfileLinks.astro';
 ---
 <footer class="site-footer">
   <div class="wrap">
-    <div>
+    <div class="reach-me">
       <p>Get in touch</p>
-      <a class="email" href={`mailto:${profile.email}`}>{profile.email}<Icon name="upRight" /></a>
+      <div class="email-row">
+        <a class="email" href={`mailto:${profile.email}`}>{profile.email}<Icon name="upRight" size={20} /></a>
+        <button class="copy-email" type="button" hidden aria-label="Copy email address" title="Copy email address">
+          <Icon name="copy" size={20} /><Icon name="check" size={20} />
+        </button>
+      </div>
+      <span class="copy-result" role="status"></span>
     </div>
-    <div class="foot-links">
-      <a href={profile.github} rel="me">GitHub</a>
-      <a href={profile.linkedin} rel="me">LinkedIn</a>
-      <a href="/rss.xml">RSS</a>
+    <ProfileLinks />
+    <div class="footer-base">
+      <small>&copy; {new Date().getFullYear()} {profile.name}</small>
+      <a href="/rss.xml"><Icon name="rss" size={17} />RSS</a>
+      <a href="#top">Back to top <Icon name="top" size={17} /></a>
     </div>
-    <small>© {new Date().getFullYear()} {profile.name}</small>
   </div>
 </footer>
+<script>
+  const copy = document.querySelector<HTMLButtonElement>('.copy-email')!;
+  const email = document.querySelector<HTMLAnchorElement>('.email')!;
+  const feedback = document.querySelector<HTMLElement>('.copy-result')!;
+  if (navigator.clipboard?.writeText) {
+    copy.hidden = false;
+    let timer: number;
+    copy.addEventListener('click', async () => {
+      window.clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(email.textContent!.trim());
+        feedback.textContent = 'Email copied';
+        copy.classList.add('done');
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(email);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        feedback.textContent = 'Email selected. Copy it manually.';
+      }
+      timer = window.setTimeout(() => {
+        feedback.textContent = '';
+        copy.classList.remove('done');
+      }, 2600);
+    });
+  }
+</script>

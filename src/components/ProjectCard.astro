@@ -2,7 +2,7 @@
 import type { Project } from '../data/projects';
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
-import { Image } from 'astro:assets';
+import ProjectGallery from './ProjectGallery.astro';
 interface Props { project: Project }
 const { project: p } = Astro.props;
 ---
@@ -11,7 +11,7 @@ const { project: p } = Astro.props;
     <span class="kicker">{p.category}</span>
     <span>{p.context}</span>
     <span>{p.period}</span>
-    {p.image && <figure><Image src={p.image.src} alt={p.image.alt} widths={[320, 640, 960]} sizes="(max-width: 700px) 93vw, 25vw" /></figure>}
+    {p.image && <ProjectGallery project={p} cover={p.image} />}
   </div>
   <div class="project-main">
     <h2>{p.title}</h2>
@@ -19,8 +19,8 @@ const { project: p } = Astro.props;
     <p>{p.detail}</p>
     <ul class="stack">{p.stack.map(s=><li>{s}</li>)}</ul>
     {(p.repo || p.links) && <div class="references">
-      {p.links?.map(([title,url])=><a class="more" href={url}>{title}<Icon name={url.startsWith('https:')?'upRight':'arrow'} size={16}/></a>)}
-      {p.repo && <a href={`${profile.github}/${p.repo}`} class="more">GitHub <Icon name="upRight" size={16}/></a>}
+      {p.links?.map(([title,url])=><a class="more" href={url}>{url.startsWith('https://github.com/') && <Icon name="github" size={20}/>}{title}<Icon name={url.startsWith('https:')?'upRight':'arrow'} size={16}/></a>)}
+      {p.repo && <a href={`${profile.github}/${p.repo}`} class="more"><Icon name="github" size={20}/>GitHub <Icon name="upRight" size={16}/></a>}
     </div>}
   </div>
 </article>

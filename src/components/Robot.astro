@@ -43,17 +43,22 @@ const pose = solveArm(home.x, home.y);
       </g>
     </defs>
     <rect width="600" height="438" mask="url(#edges)" fill="url(#grid)"/>
+    <g class="joint-scale" transform="translate(475 310)" stroke="#59959d" opacity=".76" fill="none">
+      <path d="M-82 0a82 82 0 1 1 164 0"/>
+      {Array.from({length: 37}, (_, i) => <path transform={`rotate(${i*5})`} d={`M-82 0h-${i%6===0?10:4}`} />)}
+    </g>
     <g stroke="#7ca9b1" stroke-width="1" fill="none">
       <path d="M242 252 A240 240 0 0 1 553 83" stroke-dasharray="5 6" opacity=".78"/>
       <path d="M475 18v391M33 310h531M125 136v273M294 145v264" stroke-dasharray="8 5 2 5" opacity=".78"/>
       <path d="M125 402v18m169-18v18m-169-7h169m-173 4 8-8m161 8 8-8"/>
       <path d="M48 83h12m-6-6v12M544 83h12m-6-6v12M22 393h556"/>
-      <path stroke="#007d76" stroke-width="2" stroke-dasharray="5 6" d="M125 350V250Q209.5 166 294 250V350"/>
+      <path class="pick-path" stroke="#007d76" stroke-width="2" stroke-dasharray="5 6" d="M125 350V250Q209.5 166 294 250V350"/>
       <path stroke="#007d76" stroke-width="2" d="m204 202 7 6-7 6"/>
     </g>
     <ellipse cx="362" cy="397" rx="222" ry="8" fill="#385b70" opacity=".09"/>
     <g stroke="#153950" stroke-linejoin="round" stroke-width="2">
       <use href="#plinth" x="125" y="393"/><use href="#plinth" x="294" y="393"/>
+      <ellipse id="part-shadow" cx="125" cy="373" rx="30" ry="3.5" fill="#102940" opacity=".26" stroke="none"/>
       <g id="workpiece" transform="translate(125 351)">
         <rect x="-24" y="-22" width="48" height="44" rx="4" fill="url(#part)" stroke="#96450f" stroke-width="1.5"/>
         <path d="M-20-18h40" stroke="#ffe5aa" stroke-width="2.5"/>
@@ -91,43 +96,74 @@ const pose = solveArm(home.x, home.y);
         <g id="jaw-r" transform="translate(37 0) scale(-1 1)"><path d="M-6 66H7v11H4v15h-10Z" fill="url(#steel)"/><rect x="4" y="80" width="4" height="13" fill="#17374a"/></g>
         <rect x="-48" y="51" width="96" height="19" rx="3" fill="url(#hub)"/>
         <path d="M-39 61h24m30 0h24" stroke="#89a4b3" stroke-width="3"/>
-        <circle cy="61" r="3" fill="#63edc3" stroke="none"/>
+        <circle class="arm-light" cy="61" r="3" fill="#63edc3" stroke="none"/>
       </g>
     </g>
   </svg>
   <figcaption hidden>
-    <button type="button" id="run-arm"><Icon name="play" size={15} /> <span>Run cycle</span></button>
-    <span role="status">Pick and place</span>
+    <button type="button" id="run-arm"><Icon name="play" size={17} /> <span>Run cycle</span></button>
+    <div class="motion">
+      <span role="status">Pick and place</span>
+      <div class="travel" aria-hidden="true"><span></span></div>
+    </div>
   </figcaption>
 </figure>
 <script>
   import { solveArm, sampleCycle } from '../lib/arm';
-  const root = document.querySelector('.robot')!;
+  const root = document.querySelector<HTMLElement>('.robot')!;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const shadow = root.querySelector('#part-shadow')!;
   const run = root.querySelector('button')!;
   const status = root.querySelector('[role="status"]')!;
+  const travel = root.querySelector<HTMLElement>('.travel span')!;
   const ids = ['upper', 'lower', 'wrist', 'jaw-l', 'jaw-r', 'workpiece'];
   const nodes = ids.map(id => root.querySelector('#' + id)!);
   root.querySelector('figcaption')!.hidden = false;
   let reverse = false;
+  let approachFrame = 0;
+  function moveArm(x: number, y: number) {
+    const { upper, lower } = solveArm(x, y);
+    nodes[0].setAttribute('transform', upper);
+    nodes[1].setAttribute('transform', lower);
+    nodes[2].setAttribute('transform', `translate(${x} ${y})`);
+  }
+
+  // Ease the wrist into its starting pose once. The control works immediately.
+  if (!motion.matches && !location.hash) {
+    const start = performance.now();
+    const approach = (now: number) => {
+      const t = motion.matches ? 1 : Math.min(1, Math.max(0,(now - start) / 1120));
+      const u = t*t*t*(10 + t*(-15 + 6*t));
+      moveArm(213 - 88*u, 205 - 19*u - 120*u*(1-u));
+      if (t < 1) approachFrame = requestAnimationFrame(approach);
+    };
+    approach(start);
+  }
+
   function draw(t: number) {
     const { x, y, partX, partY, width, stage } = sampleCycle(t, reverse);
-    const { upper, lower } = solveArm(x,y);
-    const transforms = [upper, lower, `translate(${x} ${y})`, `translate(${-width} 0)`,
-      `translate(${width} 0) scale(-1 1)`, `translate(${partX} ${partY})`];
-    nodes.forEach((el, i) => el.setAttribute('transform', transforms[i]));
+    moveArm(x,y);
+    nodes[3].setAttribute('transform', `translate(${-width} 0)`);
+    nodes[4].setAttribute('transform', `translate(${width} 0) scale(-1 1)`);
+    nodes[5].setAttribute('transform', `translate(${partX} ${partY})`);
+    shadow.setAttribute('cx', String(partX));
+    shadow.setAttribute('opacity', String(.26 * Math.max(0, 1 - (351 - partY)/95)));
+    travel.style.transform = `scaleX(${t})`;
     if (status.textContent !== stage) status.textContent = stage;
   }
   run.addEventListener('click', () => {
     if (run.getAttribute('aria-disabled') === 'true') return;
+    cancelAnimationFrame(approachFrame);
     run.setAttribute('aria-disabled', 'true');
+    root.dataset.direction = reverse ? 'return' : 'forward';
     const start = performance.now();
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     function frame(now: number) {
-      const t = reduced ? 1 : Math.min(1, Math.max(0,(now-start)/3800));
+      const t = motion.matches ? 1 : Math.min(1, Math.max(0,(now-start)/3800));
       draw(t);
       if (t < 1) requestAnimationFrame(frame);
       else {
         reverse = !reverse;
+        delete root.dataset.direction;
         run.setAttribute('aria-disabled', 'false');
         run.querySelector('span')!.textContent = reverse ? 'Return part' : 'Run cycle';
       }
