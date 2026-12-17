@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="1600" height="1000" role="img" aria-labelledby="title desc">
+  <title id="title">Diameter error for 2,000 simulated laser profiles</title>
+  <desc id="desc">Each least-squares circle fit uses 800 synthetic points over a 60 degree arc. Diameter errors are relative to 152.4 mm and grouped in 1 &#181;m bins. The dashed lines mark the mean error of +0.26 &#181;m plus or minus two sample standard deviations. Expanded uncertainty from fit noise alone is 16.47 &#181;m (k = 2).</desc>
+  <metadata>https://github.com/PieroJF/Atelier-Project---Optical-metrology-3D-laser-scanning/blob/main/demos/circle_fit_monte_carlo.py, blob e9ab5988ad64e256e887e9a28d988074213c973c, NumPy seed 20260703.</metadata>
+  <defs>
+    <linearGradient id="bars" gradientUnits="userSpaceOnUse" x1="0" y1="81" x2="0" y2="181">
+      <stop stop-color="#9aefdd"/>
+      <stop offset="1" stop-color="#0a867b"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="#102940"/>
+  <g font-family="Arial, sans-serif" fill="#edf7f7" text-anchor="middle">
+    <text x="200" y="30" font-size="21" font-weight="700">2,000 simulated laser profiles</text>
+    <g stroke="#edf7f7" stroke-opacity=".16" fill="none">
+      <path d="M46 81H382M46 131H382M46 181H382"/>
+      <path d="M102 75V181M158 75V181M214 75V181M270 75V181M326 75V181" stroke-dasharray="2 4"/>
+    </g>
+    <g fill="url(#bars)">
+      <rect x="57.7" y="180" width="4.6" height="1"/>
+      <rect x="80.1" y="180" width="4.6" height="1"/>
+      <rect x="85.7" y="180" width="4.6" height="1"/>
+      <rect x="91.3" y="177" width="4.6" height="4"/>
+      <rect x="96.9" y="177" width="4.6" height="4"/>
+      <rect x="102.5" y="173" width="4.6" height="8"/>
+      <rect x="108.1" y="172" width="4.6" height="9"/>
+      <rect x="113.7" y="174" width="4.6" height="7"/>
+      <rect x="119.3" y="170" width="4.6" height="11"/>
+      <rect x="124.9" y="161" width="4.6" height="20"/>
+      <rect x="130.5" y="156" width="4.6" height="25"/>
+      <rect x="136.1" y="163" width="4.6" height="18"/>
+      <rect x="141.7" y="157" width="4.6" height="24"/>
+      <rect x="147.3" y="143" width="4.6" height="38"/>
+      <rect x="152.9" y="136" width="4.6" height="45"/>
+      <rect x="158.5" y="128" width="4.6" height="53"/>
+      <rect x="164.1" y="134" width="4.6" height="47"/>
+      <rect x="169.7" y="114" width="4.6" height="67"/>
+      <rect x="175.3" y="108" width="4.6" height="73"/>
+      <rect x="180.9" y="98" width="4.6" height="83"/>
+      <rect x="186.5" y="96" width="4.6" height="85"/>
+      <rect x="192.1" y="92" width="4.6" height="89"/>
+      <rect x="197.7" y="99" width="4.6" height="82"/>
+      <rect x="203.3" y="92" width="4.6" height="89"/>
+      <rect x="208.9" y="101" width="4.6" height="80"/>
+      <rect x="214.5" y="90" width="4.6" height="91"/>
+      <rect x="220.1" y="81" width="4.6" height="100"/>
+      <rect x="225.7" y="85" width="4.6" height="96"/>
+      <rect x="231.3" y="86" width="4.6" height="95"/>
+      <rect x="236.9" y="96" width="4.6" height="85"/>
+      <rect x="242.5" y="114" width="4.6" height="67"/>
+      <rect x="248.1" y="111" width="4.6" height="70"/>
+      <rect x="253.7" y="111" width="4.6" height="70"/>
+      <rect x="259.3" y="119" width="4.6" height="62"/>
+      <rect x="264.9" y="124" width="4.6" height="57"/>
+      <rect x="270.5" y="125" width="4.6" height="56"/>
+      <rect x="276.1" y="136" width="4.6" height="45"/>
+      <rect x="281.7" y="157" width="4.6" height="24"/>
+      <rect x="287.3" y="153" width="4.6" height="28"/>
+      <rect x="292.9" y="163" width="4.6" height="18"/>
+      <rect x="298.5" y="164" width="4.6" height="17"/>
+      <rect x="304.1" y="166" width="4.6" height="15"/>
+      <rect x="309.7" y="168" width="4.6" height="13"/>
+      <rect x="315.3" y="175" width="4.6" height="6"/>
+      <rect x="320.9" y="173" width="4.6" height="8"/>
+      <rect x="326.5" y="177" width="4.6" height="4"/>
+      <rect x="332.1" y="179" width="4.6" height="2"/>
+      <rect x="343.3" y="179" width="4.6" height="2"/>
+      <rect x="348.9" y="179" width="4.6" height="2"/>
+      <rect x="360.1" y="179" width="4.6" height="2"/>
+      <rect x="365.7" y="180" width="4.6" height="1"/>
+    </g>
+    <g fill="#e88a44">
+      <path d="M123.233 57V181M307.687 57V181" stroke="#e88a44" stroke-width="1.7" stroke-dasharray="4 3"/>
+      <path d="M123.233 57l8-4v8zM307.687 57l-8-4v8z"/>
+      <path d="M123.233 57h18M307.687 57h-18" stroke="#e88a44" stroke-width="1.5"/>
+      <text x="215.460" y="62" fill="#ffad6a" font-weight="700" font-size="16">U(k=2) = 16.47 &#181;m</text>
+    </g>
+    <g font-size="15" fill="#c1d6df">
+      <g text-anchor="end"><text x="36" y="62">Fits</text><text x="36" y="86">100</text><text x="36" y="136">50</text><text x="36" y="186">0</text></g>
+      <path d="M46 181H382" stroke="#8badbd"/>
+      <text x="102" y="202">&#8722;20</text>
+      <text x="158" y="202">&#8722;10</text>
+      <text x="214" y="202">0</text>
+      <text x="270" y="202">10</text>
+      <text x="326" y="202">20</text>
+    </g>
+    <text x="214" y="230" font-size="17" font-weight="600">Diameter error (&#181;m)</text>
+  </g>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 640 400" role="img">
+  <title>Laser triangulation principle</title>
+  <desc>A laser projects a line onto a machined cylinder. A camera observes the illuminated profile from an angle. This is a conceptual diagram, not a machine drawing.</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 32V0H32" fill="none" stroke="#476983" stroke-width="1" opacity=".46"/>
+    </pattern>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#c7dbe4"/><stop offset=".15" stop-color="#90acbd"/>
+      <stop offset=".38" stop-color="#e2eef4"/><stop offset=".5" stop-color="#b3cbd7"/>
+      <stop offset=".75" stop-color="#4e7187"/><stop offset=".93" stop-color="#203f57"/><stop offset="1" stop-color="#628393"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".62" y2="1">
+      <stop stop-color="#f7ffff"/><stop offset=".64" stop-color="#7192a4"/><stop offset="1" stop-color="#c2d4de"/>
+    </linearGradient>
+    <linearGradient id="bore" x2="0" y2="1">
+      <stop stop-color="#0f283a"/><stop offset=".4" stop-color="#355369"/>
+      <stop offset=".76" stop-color="#7595a9"/><stop offset="1" stop-color="#2c4c62"/>
+    </linearGradient>
+    <linearGradient id="beam" x2="0" y2="1">
+      <stop stop-color="#ff7754" stop-opacity=".88"/><stop offset="1" stop-color="#ff5737" stop-opacity=".23"/>
+    </linearGradient>
+    <linearGradient id="view" x2=".2" y2="1">
+      <stop stop-color="#5ce4cb" stop-opacity=".46"/><stop offset="1" stop-color="#5ce4cb" stop-opacity=".1"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="#102940"/>
+  <rect width="640" height="400" fill="url(#grid)"/>
+  <path d="M70 265H572" stroke="#7897a9" stroke-dasharray="15 6 3 6"/>
+  <g stroke-width="2">
+    <path d="M158 175H474A52 90 0 0 1 474 355H158Z" fill="url(#metal)" stroke="#dbedf4"/>
+    <ellipse cx="158" cy="265" rx="52" ry="90" fill="url(#rim)" stroke="#e0edf1"/>
+    <ellipse cx="158" cy="265" rx="37" ry="68" fill="url(#bore)" stroke="#507084"/>
+    <path d="M171 198A37 68 0 0 1 171 332M163 176A52 90 0 0 1 163 354" fill="none" stroke="#f5fcff" opacity=".7"/>
+    <path d="M464 175A52 90 0 0 1 464 355" fill="none" stroke="#436577" opacity=".5"/>
+    <path d="M220 217H479M215 305H493" stroke="#fbffff" opacity=".25"/>
+  </g>
+  <!-- The illuminated arc lies in a plane normal to the cylinder axis. -->
+  <path d="M302 85 256 220A52 90 0 0 1 346 220Z" fill="url(#beam)" stroke="#ff7249" stroke-width="2"/>
+  <path d="M469 91 256 220A52 90 0 0 1 346 220Z" fill="url(#view)" stroke="#36dbc3" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M256 220A52 90 0 0 1 346 220" fill="none" stroke="#ff5b26" stroke-width="9"/>
+  <path d="M256 220A52 90 0 0 1 346 220" fill="none" stroke="#ffe0af" stroke-width="3"/>
+  <g fill="#284b60" stroke="#c6dfe8" stroke-width="2">
+    <rect x="280" y="30" width="44" height="41" rx="5"/>
+    <path d="M290 71v12h24V71" fill="#627e91"/>
+    <path d="M292 83h20" stroke="#ff8059" stroke-width="5"/>
+    <path d="M290 43h24m-24 9h24" stroke="#96b6c7"/>
+    <g transform="translate(469 91) rotate(56)">
+      <rect x="-28" y="-65" width="56" height="43" rx="6"/>
+      <path d="M-18-22V-9h36v-13M-21-9v8h42v-8Z" fill="#627e91"/>
+      <path d="M-15 0h30" stroke="#6af0d1" stroke-width="5"/>
+      <circle r="4" cy="-44" cx="13" fill="#6af0d1" stroke="none"/>
+      <path d="M-16-50v13m8-13v13" stroke="#96b6c7"/>
+    </g>
+  </g>
+  <g font-family="Arial,sans-serif" font-size="26" font-weight="600" fill="#effbff">
+    <text x="181" y="60">Laser</text>
+    <text x="353" y="60">Camera</text>
+  </g>
+  <path d="M258 52H280M455 52H476" stroke="#9ebfcc" stroke-width="1.5"/>
+</svg>
