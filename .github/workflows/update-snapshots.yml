@@ -6,7 +6,8 @@ on:
 
 jobs:
   update:
-    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'test: refresh Linux portfolio snapshots'
+    if: >-
+      github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Refresh portfolio review baselines on Linux'
     runs-on: ubuntu-latest
     permissions:
       contents: write
