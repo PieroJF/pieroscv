@@ -7,7 +7,7 @@ on:
 jobs:
   update:
     if: >-
-      github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Refresh FIAB and thesis visual baselines on the review branch'
+      github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Refresh home and project screenshots on Linux and Windows'
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
@@ -23,7 +23,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --update-snapshots=all --grep "visual: (home|projects) @"
+      - run: >-
+          npx playwright test --update-snapshots=all --grep "visual: (home|projects) @"
       - name: Commit baselines
         shell: bash
         run: |
