@@ -5,7 +5,7 @@ for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/projects/');
     const dialog = page.getByRole('dialog');
-    for (const [id, total] of [['qarm-fruit-sorting', 4], ['moose-navigation', 4], ['atelier-metrology', 2], ['fred-factory', 1]] as const) {
+    for (const [id, total] of [['qarm-fruit-sorting', 4], ['robodk-fiab', 4], ['moose-navigation', 4], ['atelier-metrology', 4], ['fred-factory', 1]] as const) {
       const opener = page.locator(`#${id} .preview`);
       await opener.click();
       await expect(dialog).toBeVisible();
@@ -41,16 +41,40 @@ for (const width of [320, 1440]) {
 test('thesis figures identify their source and simulation, and work without media stays text only', async ({page}) => {
   await page.goto('/projects/');
   const project = page.locator('#atelier-metrology');
-  await expect(project.locator('figcaption')).toContainText('MSc thesis, figures 2 and 4');
-  await expect(project.locator('figcaption')).toContainText('simulated results');
-  await expect(project.locator('.preview img')).toHaveAttribute('alt', /Figure 2 /);
-  await expect(project.locator('[data-caption]')).toHaveAttribute('data-caption', /Figure 4 .*Simulated/);
+  await expect(project.locator('figcaption')).toContainText('MSc thesis, simulated scan');
+  await expect(project.locator('.preview img')).toHaveAttribute('alt', /SIM1.*simulated laser scan/);
+  await expect(project.locator('[data-caption]').nth(0)).toHaveAttribute('data-caption', /Figure 2 /);
+  await expect(project.locator('[data-caption]').nth(1)).toHaveAttribute('data-caption', /Figure 4 .*Simulated/);
+  await expect(project.locator('[data-caption]').nth(2)).toHaveAttribute('data-caption', /Figure 10.*simulation mesh/);
   await page.goto('/');
   for (const slug of ['purchase-orders', 'hotel-ai-chatbot']) {
     const item = page.locator('.case-link[href$="#' + slug + '"]');
     await expect(item).toBeVisible();
     await expect(item.locator('.case-art, img')).toHaveCount(0);
   }
+});
+
+test('FIAB plays the original GIF in view and respects playback choices', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const url of ['/', '/projects/#robodk-fiab']) {
+    await page.goto(url);
+    const button = page.getByRole('button', { name: 'Play simulation' });
+    await button.scrollIntoViewIfNeeded();
+    const image = page.locator('.robodk-fiab img, #robodk-fiab .preview img');
+    const source = () => image.evaluate((el: HTMLImageElement) => el.currentSrc);
+    await expect.poll(source).toMatch(/cell.*webp/);
+    await button.click();
+    await expect.poll(source).toMatch(/hero.*gif/);
+    await image.evaluate((el: HTMLImageElement) => el.decode());
+    await page.getByRole('button', { name: 'Stop simulation' }).click();
+    await expect.poll(source).toMatch(/cell.*webp/);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect.poll(source).toMatch(/hero.*gif/);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect.poll(source).toMatch(/cell.*webp/);
+  }
+  await expect(page.locator('#robodk-fiab').getByRole('link', { name: 'View the animation' }))
+    .toHaveAttribute('href', 'https://github.com/PieroJF/fiab-assembly-cell-original/blob/master/media/hero.gif');
 });
 
 test('nonempty project results can be reset without reloading', async ({page}) => {

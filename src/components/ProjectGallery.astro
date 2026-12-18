@@ -2,6 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import type { Project, ProjectImage } from '../data/projects';
 import Icon from './Icon.astro';
+import SimulationControl from './SimulationControl.astro';
 interface Props { project: Project; cover: ProjectImage }
 const { project, cover } = Astro.props;
 const images = [cover, ...(project.gallery ?? [])];
@@ -18,12 +19,14 @@ const large = await Promise.all(images.map(async ({ src }) =>
       <Image src={cover.src} alt={cover.alt} widths={[360, 720, 1080]} sizes="(max-width: 720px) 90vw, 330px" />}
     <span class="expand"><Icon name="expand" size={17}/>{images.length > 1 && `${images.length} images`}</span>
   </a>
+  {project.animation && <SimulationControl clip={project.animation.src} />}
   {project.slug === 'atelier-metrology' && (
-    <figcaption>MSc thesis, figures 2 and 4. Optical geometry and simulated results.</figcaption>
+    <figcaption>MSc thesis, simulated scan of one section of a steel cylinder. See figures 2, 4 and 10 for the method and results.</figcaption>
   )}
   {images.slice(1).map(({alt}, i) => <a hidden href={large[i+1]} data-caption={alt}></a>)}
 </figure>
 <style>
+  .gallery { position: relative; }
   figcaption { font-size: .875rem; line-height: 1.45; margin-top: .6rem; color: var(--color-muted); }
   .preview { display: block; position: relative; overflow: hidden; border-radius: 12px; background: var(--wash); cursor: zoom-in; }
   .preview img { display: block; }

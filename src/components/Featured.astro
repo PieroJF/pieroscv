@@ -2,10 +2,11 @@
 import { Image } from 'astro:assets';
 import type { Project } from '../data/projects';
 import Icon from './Icon.astro';
+import SimulationControl from './SimulationControl.astro';
 interface Props { project: Project }
 const { project: p } = Astro.props;
 ---
-<article class="featured">
+<article class="featured" data-project={p.slug}>
   <a class="case-link" href={`/projects/#${p.slug}`}>
     {p.image && (
       <div class:list={['case-art', p.slug]}>
@@ -15,5 +16,6 @@ const { project: p } = Astro.props;
     <div class="kicker">{p.context}</div>
     <h3>{p.title}<Icon name="arrow" size={22} /></h3>
   </a>
+  {p.animation && <SimulationControl clip={p.animation.src} />}
   <p>{p.summary}</p>
 </article>

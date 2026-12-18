@@ -4,7 +4,9 @@ test('home loads with hero and featured projects', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Piero Flores' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Featured work/ })).toBeVisible();
-  await expect(page.getByRole('article')).toHaveCount(4);
+  await expect(page.getByRole('article')).toHaveCount(7);
+  expect(await page.locator('.featured').evaluateAll(cards => cards.slice(0, 5).map(card => card.getAttribute('data-project'))))
+    .toEqual(['qarm-fruit-sorting', 'robodk-fiab', 'atelier-metrology', 'moose-navigation', 'fred-factory']);
 });
 
 test('nav reaches every page', async ({ page }) => {
