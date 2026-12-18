@@ -1,0 +1,144 @@
+---
+import '../../styles/moose.css';
+import { CF_BEACON_TOKEN } from '../../data/analytics';
+import poster from '../../assets/projects/moose/webots.jpg';
+import clip from '../../assets/projects/moose/webots.mp4?url';
+import architecture from '../../assets/projects/moose/architecture.png';
+
+const title = 'LiDAR mapping on a hillside | Piero Flores';
+const description = 'Explore two 3D LiDAR maps from a Clearpath Moose in Webots. Piero Flores explains how he mapped uneven ground for autonomous navigation.';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const repo = 'https://github.com/PieroJF/Autonomous-Navigation-and-3D-Mapping-for-Grass-Cutting-Robots-on-Inclined-Terrains';
+const controller = repo + '/blob/main/moose/moose/controllers/moose_path_following/moose_path_following.c';
+---
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={new URL(poster.src, Astro.site)} />
+  <meta name="twitter:card" content="summary_large_image" />
+  {CF_BEACON_TOKEN && (
+    <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}></script>
+  )}
+</head>
+<body>
+  <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="zoom-in" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="zoom-out" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.1 7M3 4v7h7"/></symbol>
+    <symbol id="grow" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5 16 12l-6 3.5z" fill="currentColor" stroke-width="1.3"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  </svg>
+  <header>
+    <nav class="wrap" aria-label="Portfolio">
+      <a class="brand" href="/" aria-label="Piero Flores, home"><img src="/favicon.svg" alt="" width="41" height="28" /><span>Piero Flores</span></a>
+      <a class="back" href="/projects/#moose-navigation">Projects</a>
+      <span class="crumb" aria-current="page">Clearpath Moose</span>
+      <a class="repo" href={repo} target="_blank" rel="noopener">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <h1>Mapping a hillside with LiDAR</h1>
+        <p>Our Clearpath Moose could steer around a tree and still get stuck on open ground. I built the C software that mapped slope and roughness for our grass-cutting robot in Webots.</p>
+      </div>
+      <a class="watch" href="#simulation"><svg aria-hidden="true"><use href="#play"/></svg>Watch the simulation</a>
+    </section>
+    <figure id="explorer" aria-label="Interactive 3D point clouds from Webots">
+      <div class="stage">
+        <canvas id="grid" aria-hidden="true"></canvas>
+        <canvas id="points" tabindex="0" aria-label="3D terrain map. Use arrow keys to rotate, plus and minus to zoom, Shift and arrows to pan, and Home to reset." aria-describedby="interpret" role="img">This viewer needs a browser with Canvas support.</canvas>
+        <div id="tip" hidden></div>
+        <div class="sources">
+          <div class="group" role="group" aria-label="Point cloud source">
+            <button data-source="0" title="Map from the video" aria-pressed="true">Video<span> map</span></button>
+            <button data-source="1" title="Map from the repository" aria-pressed="false">GitHub<span> map</span></button>
+          </div>
+          <output id="count" aria-live="polite"></output>
+        </div>
+        <div class="camera">
+          <div class="group" role="group" aria-label="Camera position">
+            <button data-view="3D" aria-pressed="true">3D</button>
+            <button data-view="Top" aria-pressed="false">Top</button>
+            <button data-view="Side" aria-pressed="false">Side</button>
+          </div>
+          <button class="square" id="full" title="Expand viewer" aria-label="Expand viewer" aria-pressed="false"><svg aria-hidden="true"><use href="#grow"/></svg></button>
+        </div>
+        <div class="height"><div>Elevation (m)</div><div class="ramp"></div><div class="labels"><span id="low"></span><span id="mid"></span><span id="high"></span></div></div>
+        <div class="tools">
+          <div class="group">
+            <button id="minus" title="Zoom out" aria-label="Zoom out"><svg aria-hidden="true"><use href="#zoom-out"/></svg></button>
+            <button id="plus" title="Zoom in" aria-label="Zoom in"><svg aria-hidden="true"><use href="#zoom-in"/></svg></button>
+          </div>
+          <button class="square" title="Reset view" id="reset" aria-label="Reset view"><svg aria-hidden="true"><use href="#undo"/></svg></button>
+        </div>
+        <div class="instructions">
+          <span class="mouse">Drag to rotate · Shift + scroll to zoom · Click to inspect</span>
+          <span class="touch">Drag to rotate · Pinch to zoom · Tap a point</span>
+        </div>
+        <noscript>Enable JavaScript to explore the two PLY maps. The project video and methods are available below.</noscript>
+      </div>
+      <figcaption class="caption">
+        <span id="interpret" aria-live="polite"></span>
+        <button id="download"><svg aria-hidden="true"><use href="#save"/></svg>Download PLY</button>
+      </figcaption>
+    </figure>
+    <section id="simulation" aria-labelledby="terrain-title">
+      <figure class="film">
+        <video controls playsinline muted preload="none" width="800" height="450" poster={poster.src} aria-label="Three silent excerpts showing the simulated Moose turning at a tree, trying to climb and getting stuck on the slope.">
+          <source type="video/mp4" src={clip} />
+        </video>
+        <figcaption>Three excerpts from our Webots simulation. <a href="https://www.youtube.com/watch?v=MwyOcCSr9X8&amp;t=29s" target="_blank" rel="noopener">Watch from 0:29 <svg aria-hidden="true"><use href="#out"/></svg></a></figcaption>
+      </figure>
+      <div class="story">
+        <h2>Where the robot got stuck</h2>
+        <p>At the tree, the Moose had room to turn. On the hillside, there was nothing in front of it, yet the wheels couldn’t carry it uphill. Our planner needed to know how the ground changed between neighbouring cells.</p>
+        <p>I divided the terrain into a 200 × 200 grid of 20 cm cells. For each cell with at least three readings, I estimated the slope and measured how much its height differed from its neighbours. I gave steeper, rougher ground a higher cost and left sparsely observed cells marked as unknown.</p>
+        <a href={controller + "#L923-L996"} target="_blank" rel="noopener">See the cost calculation in C <svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+    </section>
+    <section class="method" aria-labelledby="mapping-title">
+      <h2 id="mapping-title">From LiDAR scans to a route</h2>
+      <div class="cols">
+        <div>
+          <h3>Aligning the scans</h3>
+          <p>I filtered the LiDAR returns, reduced the point density and used iterative closest point (ICP) to align successive scans. I also co-developed the six-state extended Kalman filter that estimated the robot’s position and orientation.</p>
+          <a href={controller + "#L1034-L1130"} target="_blank" rel="noopener">Scan processing <svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+        <div>
+          <h3>Building the 3D map</h3>
+          <p>I stored the observations in an octree. Each dot in the viewer marks the centre of a small volume the robot estimated was occupied. Colour shows elevation. Switch to the side view to see how the ground rises.</p>
+          <a href="https://www.youtube.com/watch?v=MwyOcCSr9X8&amp;t=62s" target="_blank" rel="noopener">CloudCompare at 1:02 <svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+        <div>
+          <h3>Testing in Webots</h3>
+          <p>My teammate Inika Kumar built the slope-aware A* planner. Our team processed over 4,735 scans and 800,000 points in simulation. We observed 86.6% of the grid. One reading counted towards coverage, even though I needed three to assign a cost.</p>
+          <a href={repo + "#authorship--contributions"} target="_blank" rel="noopener">Team contributions <svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+      </div>
+      <details><summary>System architecture <svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+        <p>The orange row shows my mapping pipeline. It uses the pose estimate from the filter above it and passes the map to the navigation controller below.</p>
+        <div class="diagram" tabindex="0" role="region" aria-label="Scrollable team architecture diagram">
+          <img alt="The four workstreams connect wheel odometry, sensor fusion, Piero’s LiDAR mapping pipeline and slope-aware navigation." width="1600" height="833" loading="lazy" src={architecture.src} />
+        </div>
+      </details>
+    </section>
+  </main>
+  <footer class="wrap"><a href="/">Piero Flores</a><span>University of Birmingham · MSc Robotics</span></footer>
+  <script src="../../lib/moose-viewer.js"></script>
+</body>
+</html>

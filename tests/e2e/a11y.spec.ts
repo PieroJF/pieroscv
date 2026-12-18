@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 const paths = [
   '/',
   '/projects',
+  '/projects/clearpath-moose/',
   '/blog',
   '/blog/qarm-fruit-sorting',
   '/blog/fred-factory-station-design',
