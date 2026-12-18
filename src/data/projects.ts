@@ -89,10 +89,10 @@ export const projects: Project[] = [
     slug: 'moose-navigation', title: 'Terrain mapping for a Clearpath Moose',
     category: 'Robotics', period: '2025–26', context: 'Webots simulation', featured: true,
     summary: 'A clear route on a flat map can still cross a dangerous slope. I built a C pipeline that turns LiDAR scans into terrain costs for our team’s path planner.',
-    detail: 'I registered scans and mapped slope and roughness onto a 200 × 200 elevation grid. The team processed over 4,735 scans and 800,000 points in Webots. I wrote the six-state extended Kalman filter. A teammate built the slope-aware A* planner.',
+    detail: 'I registered scans and mapped slope and roughness onto a 200 × 200 elevation grid. The team processed over 4,735 scans and 800,000 points in Webots. I co-wrote the six-state extended Kalman filter. A teammate built the slope-aware A* planner.',
     stack: ['C', 'LiDAR', 'ICP', 'EKF', 'Webots'],
     repo: 'Autonomous-Navigation-and-3D-Mapping-for-Grass-Cutting-Robots-on-Inclined-Terrains',
-    links: [['Watch the simulation', 'https://youtu.be/MwyOcCSr9X8']],
+    links: [['Explore the 3D map', '/projects/clearpath-moose/']],
     image: { src: hillside, alt: 'The eight-wheeled Clearpath Moose on a slope in our Webots simulation.' },
     gallery: [
       { src: trees, alt: 'The simulated Moose approaches trees on uneven terrain.' },
