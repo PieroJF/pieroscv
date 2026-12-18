@@ -3,12 +3,18 @@ import trajectory from '../assets/projects/qarm/trajectory-3d.png';
 import qarm from '../assets/projects/qarm/banana.jpg';
 import lab from '../assets/projects/qarm/lab.jpg';
 import grasp from '../assets/projects/qarm/grasp.jpg';
+import reconstruction from '../assets/projects/atelier/fig_SIM1_cloud_reconstruction.png';
+import fidelity from '../assets/projects/atelier/fig_F10_scanner_fidelity.png';
 import geometry from '../assets/projects/atelier/fig_F2_triangulation_geometry.png';
 import pipeline from '../assets/projects/atelier/fig_F4_pipeline.png';
 import hillside from '../assets/projects/moose/hillside.jpg';
 import trees from '../assets/projects/moose/trees.jpg';
 import lidar from '../assets/projects/moose/lidar.jpg';
 import cell from '../assets/projects/fred-factory/station-photo.png';
+import fiab from '../assets/projects/robodk/cell.png';
+import simulation from '../assets/projects/robodk/hero.gif';
+import stage from '../assets/projects/robodk/stage.png';
+import parts from '../assets/projects/robodk/parts.png';
 import table from '../assets/projects/robodk/cad-iso.png';
 import map from '../assets/projects/lattice/obstacle-map.png';
 import moose from '../assets/projects/moose/architecture.png';
@@ -29,35 +35,11 @@ export type Project = {
   links?: [string, string][];
   image?: ProjectImage;
   gallery?: ProjectImage[];
+  animation?: ImageMetadata;
   featured?: boolean;
 };
 
 export const projects: Project[] = [
-  {
-    slug: 'purchase-orders', title: 'Matching purchase orders to jobs',
-    category: 'AI & automation', period: '2026', context: 'Elevate AI', featured: true,
-    summary: 'When a purchase order arrives by email, does it belong to an existing job? I built a service that checks the match and sends a proposal to a reviewer.',
-    detail: 'I rebuilt the n8n workflow in TypeScript. A language model extracts the order details. If the match is unclear, the order stays in the queue with a reason. Staff approve any change. We ran the service alongside the manual process in production from October 2026.',
-    stack: ['TypeScript', 'Node.js', 'Vitest', 'Playwright'],
-  },
-  {
-    slug: 'fred-factory', title: 'FrED Factory assembly station',
-    category: 'Robotics', period: '2023', context: 'Tecnológico de Monterrey with MIT', featured: true,
-    summary: 'I programmed an xArm 6 to assemble the base of a fibre extruder, exchange signals with a Siemens PLC and present six positions for camera inspection.',
-    detail: 'My logs on the physical cell showed 125.9 s for the first assembly phase and 118.7 s for the second. The first ran 5.9 s over target. Including operator waits, the full run took 503.3 s. Our separate Plant Simulation model estimated 41 units per hour.',
-    stack: ['Python', 'xArm 6', 'Siemens S7-1200', 'Datalogic'],
-    repo: 'Fred-Factory-xArm-robot-assembly-line',
-    links: [['Watch the cell', 'https://youtu.be/r6A4-Nst3AQ'], ['Station design', '/blog/fred-factory-station-design/']],
-    image: { src: cell, alt: 'The xArm 6, gripper, conveyor and control panel on our FrED assembly bench.' },
-  },
-  {
-    slug: 'hotel-ai-chatbot', title: 'An AI assistant for hotel staff',
-    category: 'AI & automation', period: '2026', context: 'Bora Hotel Iquitos', featured: true,
-    summary: 'I built a Spanish-language assistant for reception staff. It can check live room availability, look up hotel procedures and propose a reservation change.',
-    detail: 'I combined Spanish full-text search with vector retrieval, merging both rankings before passing the relevant passages to Claude. The assistant queries the booking system for live data. An authorised employee must confirm a proposed change before it takes effect.',
-    stack: ['Claude API', 'Laravel', 'PostgreSQL', 'pgvector'],
-    links: [['Booking system', '#bora-pms']],
-  },
   {
     slug: 'qarm-fruit-sorting', title: 'Fruit sorting with a Quanser QArm',
     category: 'Robotics', period: '2025–26', context: 'University of Birmingham', featured: true,
@@ -74,28 +56,38 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'robodk-fiab', title: 'Four cobots assembling an XY stage',
+    category: 'Robotics', period: '2025–26', context: 'RoboDK simulation', featured: true,
+    summary: 'I designed a motorised XY stage and simulated its assembly with four ABB GoFa cobots. Two arms place the layers while the other pair handles screws and motor mounts.',
+    detail: 'I organised 66 taught targets around the tools and fixtures and programmed the sequence in Python. To check the station geometry, I compared my parser with the RoboDK API. They agreed on all 146 items and matched 131 pose matrices bit for bit.',
+    stack: ['RoboDK', 'Python', 'SolidWorks'], repo: 'fiab-assembly-cell-original',
+    links: [['View the animation', 'https://github.com/PieroJF/fiab-assembly-cell-original/blob/master/media/hero.gif']],
+    image: { src: fiab, alt: 'RoboDK simulation of four ABB GoFa arms assembling an XY stage at two stations fed by conveyors.' },
+    animation: simulation,
+    gallery: [
+      { src: stage, alt: 'The assembled XY stage in RoboDK. The blue motors drive the two perpendicular axes.' },
+      { src: table, alt: 'Exploded CAD view of the two stacked axes of my motorised stage.' },
+      { src: parts, alt: 'The three layers, ball screw, motor and bearing mounts, and fixtures used in the simulation.' },
+    ],
+  },
+  {
     slug: 'atelier-metrology', title: 'Laser inspection of steel cylinders',
-    category: 'Robotics', period: '2026', context: 'MSc thesis, design and simulation',
+    category: 'Robotics', period: '2026', context: 'MSc thesis, design and simulation', featured: true,
     summary: 'How close can a measurement be to a tolerance limit before the decision becomes uncertain? I designed a laser inspection machine and wrote its measurement pipeline.',
     detail: 'For a 254 µm part tolerance, I set a design target of 25 µm expanded uncertainty (k=2). I modelled 11 sources of error, compared uncertainty propagation with Monte Carlo runs and designed a 43-part assembly. The pipeline passed 180 software tests. I evaluated the design in simulation. No physical prototype was built.',
     stack: ['Python', 'SolidWorks', 'ROS 2', 'Gazebo', 'pytest'],
     repo: 'Atelier-Project---Optical-metrology-3D-laser-scanning',
-    image: { src: geometry, alt: 'MSc thesis, Figure 2 (p. 12). Laser triangulation geometry and separation of spindle motion from part form error.' },
+    image: { src: reconstruction, alt: 'MSc thesis simulation, SIM1. A single revolution of the simulated laser scan reconstructs a section of the cylinder. The plots compare the radial profile with the reference and magnify the residual by 100.' },
     gallery: [
+      { src: geometry, alt: 'MSc thesis, Figure 2 (p. 12). Laser triangulation geometry and separation of spindle motion from part form error.' },
       { src: pipeline, alt: 'MSc thesis, Figure 4 (p. 14). Simulated laser profile, reconstructed cross-section and residuals from the fitted circle.' },
+      { src: fidelity, alt: 'MSc thesis, Figure 10. Refining the simulation mesh reduced the mean absolute diameter error from 143 to 1.8 µm across four sections. The RMS distance from the points to the mesh stayed at 2.5 µm.' },
     ],
     links: [['Uncertainty study', 'https://github.com/PieroJF/Atelier-Project---Optical-metrology-3D-laser-scanning/blob/main/docs/uncertainty-primer.md']],
   },
   {
-    slug: 'bora-pms', title: 'Hotel reservations and shift handover',
-    category: 'Software', period: '2025–26', context: 'Bora Hotel Iquitos',
-    summary: 'I replaced paper and spreadsheets with one system for reception, administration and management. Staff can follow a stay from the first enquiry to the final payment.',
-    detail: 'As the sole engineer, I linked card payments to bank records using authorisation code, amount and date. Discrepancies stay visible for review. I also moved document processing into a queue so staff can keep checking guests in and confirm the extracted details later.',
-    stack: ['PHP', 'JavaScript', 'MySQL', 'OpenPay', 'WhatsApp'],
-  },
-  {
     slug: 'moose-navigation', title: 'Terrain mapping for a Clearpath Moose',
-    category: 'Robotics', period: '2025–26', context: 'Webots simulation',
+    category: 'Robotics', period: '2025–26', context: 'Webots simulation', featured: true,
     summary: 'A clear route on a flat map can still cross a dangerous slope. I built a C pipeline that turns LiDAR scans into terrain costs for our team’s path planner.',
     detail: 'I registered scans and mapped slope and roughness onto a 200 × 200 elevation grid. The team processed over 4,735 scans and 800,000 points in Webots. I wrote the six-state extended Kalman filter. A teammate built the slope-aware A* planner.',
     stack: ['C', 'LiDAR', 'ICP', 'EKF', 'Webots'],
@@ -107,6 +99,38 @@ export const projects: Project[] = [
       { src: lidar, alt: 'LiDAR point cloud of the simulated terrain after five minutes of scanning.' },
       { src: moose, alt: 'Our team diagram showing how the filter and mapping pipeline supply terrain data to navigation.' },
     ],
+  },
+  {
+    slug: 'fred-factory', title: 'FrED Factory assembly station',
+    category: 'Robotics', period: '2023', context: 'Tecnológico de Monterrey with MIT', featured: true,
+    summary: 'I programmed an xArm 6 to assemble the base of a fibre extruder, exchange signals with a Siemens PLC and present six positions for camera inspection.',
+    detail: 'My logs on the physical cell showed 125.9 s for the first assembly phase and 118.7 s for the second. The first ran 5.9 s over target. Including operator waits, the full run took 503.3 s. Our separate Plant Simulation model estimated 41 units per hour.',
+    stack: ['Python', 'xArm 6', 'Siemens S7-1200', 'Datalogic'],
+    repo: 'Fred-Factory-xArm-robot-assembly-line',
+    links: [['Watch the cell', 'https://youtu.be/r6A4-Nst3AQ'], ['Station design', '/blog/fred-factory-station-design/']],
+    image: { src: cell, alt: 'The xArm 6, gripper, conveyor and control panel on our FrED assembly bench.' },
+  },
+  {
+    slug: 'purchase-orders', title: 'Matching purchase orders to jobs',
+    category: 'AI & automation', period: '2026', context: 'Elevate AI', featured: true,
+    summary: 'When a purchase order arrives by email, does it belong to an existing job? I built a service that checks the match and sends a proposal to a reviewer.',
+    detail: 'I rebuilt the n8n workflow in TypeScript. A language model extracts the order details. If the match is unclear, the order stays in the queue with a reason. Staff approve any change. We ran the service alongside the manual process in production from October 2026.',
+    stack: ['TypeScript', 'Node.js', 'Vitest', 'Playwright'],
+  },
+  {
+    slug: 'hotel-ai-chatbot', title: 'An AI assistant for hotel staff',
+    category: 'AI & automation', period: '2026', context: 'Bora Hotel Iquitos', featured: true,
+    summary: 'I built a Spanish-language assistant for reception staff. It can check live room availability, look up hotel procedures and propose a reservation change.',
+    detail: 'I combined Spanish full-text search with vector retrieval, merging both rankings before passing the relevant passages to Claude. The assistant queries the booking system for live data. An authorised employee must confirm a proposed change before it takes effect.',
+    stack: ['Claude API', 'Laravel', 'PostgreSQL', 'pgvector'],
+    links: [['Booking system', '#bora-pms']],
+  },
+  {
+    slug: 'bora-pms', title: 'Hotel reservations and shift handover',
+    category: 'Software', period: '2025–26', context: 'Bora Hotel Iquitos',
+    summary: 'I replaced paper and spreadsheets with one system for reception, administration and management. Staff can follow a stay from the first enquiry to the final payment.',
+    detail: 'As the sole engineer, I linked card payments to bank records using authorisation code, amount and date. Discrepancies stay visible for review. I also moved document processing into a queue so staff can keep checking guests in and confirm the extracted details later.',
+    stack: ['PHP', 'JavaScript', 'MySQL', 'OpenPay', 'WhatsApp'],
   },
   {
     slug: 'drive-control', title: 'Controlling an industrial motor drive',
@@ -138,15 +162,6 @@ export const projects: Project[] = [
     summary: 'I built a TypeScript plugin with an MCP tool and a slash command for naming and closing sessions.',
     detail: 'The plugin waits for the reply to finish, verifies the rename and checks the active session again. I wrote 52 test cases for title selection, switching sessions, competing requests and failed renames.',
     stack: ['TypeScript', 'MCP', 'Claude Code'], repo: 'closed-title',
-  },
-  {
-    slug: 'robodk-fiab', title: 'Four cobots assembling an XY stage',
-    category: 'Robotics', period: '2025–26', context: 'RoboDK simulation',
-    summary: 'I designed a motorised XY stage and simulated its assembly with four ABB GoFa cobots. I organised 66 taught targets around the tools and fixtures.',
-    detail: 'To check the recovered station geometry, I compared two readings of the same file. My parser and the RoboDK API agreed on all 146 items and matched 131 pose matrices bit for bit.',
-    stack: ['RoboDK', 'Python', 'SolidWorks'], repo: 'fiab-assembly-cell-original',
-    links: [['View the animation', 'https://github.com/PieroJF/fiab-assembly-cell-original/blob/main/media/hero.gif']],
-    image: { src: table, alt: 'Exploded CAD view of the two stacked axes of my motorised stage.' },
   },
   {
     slug: 'lattice-planning', title: 'Comparing A*, RRT and PRM',
