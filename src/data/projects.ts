@@ -163,7 +163,7 @@ export const projects: Project[] = [
     slug: 'closed-title', title: 'Closing the right Claude Code session',
     category: 'Open source', period: '2026', context: 'Closed Title',
     summary: 'I built a TypeScript plugin with an MCP tool and a slash command for naming and closing sessions.',
-    detail: 'The plugin waits for the reply to finish, verifies the rename and checks the active session again. I tested session switches, competing requests and failed renames.',
+    detail: 'A slash command and a Model Context Protocol (MCP) tool let the user request a title change and exit. The plugin verifies the new title, then checks that the same session is still active before it exits.',
     stack: ['TypeScript', 'MCP', 'Claude Code'], repo: 'closed-title',
   },
   {
@@ -193,7 +193,7 @@ export const projects: Project[] = [
     slug: 'execution', title: 'Resuming a plan across coding agents',
     category: 'Open source', period: '2026', context: 'FIWB',
     summary: 'I built a workflow that orders tasks by dependency, records progress in Git and pauses for decisions that need explicit approval.',
-    detail: 'A seven-task test plan exercised 23 agent dispatches. Five tasks ran in order and two paused for a decision. I also checked that both Claude Code and Codex CLI could discover the workflow.',
+    detail: 'The seven-task trial involved 23 agent assignments. Five tasks ran in dependency order, with task four before task three. Two needed approval. I also checked that both Claude Code and Codex CLI could discover the workflow.',
     stack: ['Claude Code', 'Codex', 'Bash', 'PowerShell'], repo: 'fuck-it-we-ball',
   },
   {

@@ -5,9 +5,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Analytics from '../components/Analytics.astro';
 
-interface Props { title: string; description: string; ogImage?: string; ogType?: string }
+interface Props { title: string; description: string; ogImage?: string; ogType?: string; canonicalPath?: string }
 const { title, description, ogImage = '/og.png', ogType = 'website' } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(Astro.props.canonicalPath ?? Astro.url.pathname, Astro.site);
 const index = Astro.url.pathname.replace(/\/$/, '') === '/projects';
 ---
 <!doctype html>

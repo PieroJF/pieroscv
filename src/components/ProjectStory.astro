@@ -16,8 +16,11 @@ const next = projects.find(q => q.slug === s.related)!;
 const links = (p.links ?? []).filter(([, url]) => !url.startsWith('#') && url !== projectHref(p.slug));
 const stage = p.slug === 'robodk-fiab' && p.gallery?.[0];
 const map = p.slug === 'lattice-planning' && p.image;
+const canonicalPath = projectHref(p.slug);
+if (Astro.url.pathname.replace(/\/?$/, '/') !== canonicalPath) throw new Error('Wrong story route ' + p.slug);
+const preview = '/og' + canonicalPath.slice(0, -1) + '.png';
 ---
-<Base title={p.title+' | Piero Flores'} description={s.teaser} ogType="article" ogImage={p.image?.src.src}>
+<Base title={p.title+' | Piero Flores'} description={s.teaser} ogType="article" ogImage={preview} canonicalPath={canonicalPath}>
   <article class="wrap story">
     <a class="more back" data-return href={indexHref(p.slug)}>
       <Icon name="arrow"/>Back to projects

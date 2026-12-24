@@ -5,7 +5,7 @@ export const stories: Record<string, Story> = {
     teaser: "I calibrated the wrist camera on a team robot that sorted 26 of 27 pieces of fruit across two standard trials.",
     lead: "Our arm logged a successful pick. The basket was missing a strawberry.",
     work: "I worked on wrist camera calibration, tuned the fruit detector and checked that the arm had settled before it took a reading. We compared the log with the fruit in each basket.",
-    limit: "Three physical trials on one lab setup. The calibration residual and numerical checks measure different things.",
+    limit: "We checked all three trials on the same lab setup. The 0.0002 mm figure tests the maths of the arm model, not its accuracy when picking up fruit.",
     related: "fred-factory",
     choices: [
       {
@@ -124,7 +124,7 @@ export const stories: Record<string, Story> = {
   },
   'lattice-planning': {
     teaser: "I traced an unfair comparison between three robot planners to a tenfold difference in map scale.",
-    lead: "I gave three algorithms the same coordinates. Two took a shortcut I had never intended.",
+    lead: "I gave all three planners the same numbers for the start and finish. A* placed those points ten times further apart than RRT and PRM did.",
     work: "I implemented A*, RRT and PRM for a two-wheel robot. While writing up the results, I traced how each algorithm read its starting point and destination.",
     limit: "The velocity trace also exceeded 6 rad/s against a declared 2.8 rad/s limit. I did not run a live Nav2 node.",
     related: "moose-navigation",
@@ -148,8 +148,8 @@ export const stories: Record<string, Story> = {
   'purchase-orders': {
     teaser: "I built an order matching service that flags ambiguous jobs for a human reviewer.",
     lead: "An order arrives by email. A wrong match could change the wrong job, so a member of staff gets the final say.",
-    work: "I rebuilt an n8n workflow in TypeScript. A language model reads the order and the service proposes a match or explains the ambiguity. It ran alongside manual processing from October 2026.",
-    limit: "The pilot ran alongside the manual process. No measured time saving is claimed.",
+    work: "I rebuilt an n8n workflow in TypeScript. A language model reads the order and the service proposes a match or explains the ambiguity.",
+    limit: "From October 2026, staff used the service alongside the manual process. The pilot did not establish how much time it saved.",
     related: "retail",
     choices: [
       {
@@ -194,8 +194,8 @@ export const stories: Record<string, Story> = {
   'drive-control': {
     teaser: "I used a second Arduino to record the exchange and demonstrated direct motor control on the bench.",
     lead: "The manual described the individual messages, but the drive still needed them in the right order.",
-    work: "I wrote a logger for a second Arduino and checked the recorded exchange against the manufacturer’s documentation. Then I tested direct control on the bench.",
-    limit: "The demonstration covers a bench test. Equipment value does not measure savings.",
+    work: "I wrote a logger for a second Arduino and checked the recorded exchange against the manufacturer’s documentation.",
+    limit: "On the test bench, I controlled the drive from one Arduino without the manufacturer’s PC software.",
     related: "drawing-automation",
     choices: [
       {
@@ -215,7 +215,7 @@ export const stories: Record<string, Story> = {
     ],
   },
   'drawing-automation': {
-    teaser: "I automated drawing packs in SolidWorks, taking assembly preparation from hours to minutes.",
+    teaser: "I automated SolidWorks drawings, reducing the time to prepare a full set for one assembly from hours to minutes.",
     lead: "Engineers had to produce the same views and tables for part after part, then convert each drawing for print.",
     work: "I automated view creation, dimensions, part details and bills of materials through the SolidWorks interface. A second script exported the drawings in batches.",
     limit: "The drawing is illustrative and the time saving is a practical estimate.",
@@ -307,7 +307,7 @@ export const stories: Record<string, Story> = {
     ],
   },
   'panoptes': {
-    teaser: "I built a workout tracker that saves a week of progress locally in one HTML file.",
+    teaser: "I built a single-file workout tracker that saves the week’s progress in the browser.",
     lead: "I wanted to track workouts on my phone without creating an account or setting up a server.",
     work: "I built a weekly checklist that keeps progress in the browser. Each exercise includes sets, repetitions and rest time. A new week starts with a clean record.",
     limit: "The sample resets on reload. The original saves locally and needs a connection for external videos.",
