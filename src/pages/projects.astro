@@ -26,6 +26,8 @@ import { projects, topics } from '../data/projects';
   </div>
   <ImageViewer />
 <script>
+  import { connectIndex } from '../lib/project-return';
+
   const tools = document.querySelector<HTMLElement>('.tools')!;
   const buttons = [...tools.querySelectorAll('button')];
   const search = tools.querySelector('input')!;
@@ -55,25 +57,37 @@ import { projects, topics } from '../data/projects';
     else url.searchParams.set('area',topic);
     if (search.value) url.searchParams.set('q',search.value);
     else url.searchParams.delete('q');
-    history.replaceState(null, '', url);
+    history.replaceState(history.state, '', url);
     apply();
   }
   function restore() {
-    const params = new URLSearchParams(location.search);
+    const url = new URL(location.href);
+    const params = url.searchParams;
     topic = buttons.find(b=>b.textContent===params.get('area'))?.textContent || 'All';
     search.value = params.get('q') || '';
     apply();
-    const target = document.getElementById(location.hash.slice(1));
+    if (topic==='All') params.delete('area');
+    const target = document.getElementById(url.hash.slice(1));
     if (target?.classList.contains('project')) {
-      if (target.hidden) { topic='All'; search.value=''; apply(); }
-      target.scrollIntoView();
+      if (target.hidden) {
+        topic = 'All';
+        search.value = '';
+        params.delete('area');
+        params.delete('q');
+        apply();
+      }
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start' });
     }
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
   }
   buttons.forEach(b=>b.addEventListener('click',()=>{topic=b.textContent!; update();}));
   search.addEventListener('input',update);
   reset.addEventListener('click',()=>{topic='All'; search.value=''; update(); search.focus();});
   tools.hidden = false;
+  connectIndex();
   restore();
-  window.addEventListener('hashchange',restore);
+  window.addEventListener('hashchange', restore);
+  window.addEventListener('pageshow', e => { if (e.persisted) restore(); });
 </script>
 </Base>

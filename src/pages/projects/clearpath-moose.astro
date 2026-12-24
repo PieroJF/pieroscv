@@ -2,7 +2,7 @@
 import '../../styles/moose.css';
 import { indexHref, projectHref } from '../../lib/project-routes';
 import { profile } from '../../data/profile';
-import { CF_BEACON_TOKEN } from '../../data/analytics';
+import Analytics from '../../components/Analytics.astro';
 import poster from '../../assets/projects/moose/webots.jpg';
 import clip from '../../assets/projects/moose/webots.mp4?url';
 import architecture from '../../assets/projects/moose/architecture.png';
@@ -28,9 +28,7 @@ const controller = repo + '/blob/main/moose/moose/controllers/moose_path_followi
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={new URL(poster.src, Astro.site)} />
   <meta name="twitter:card" content="summary_large_image" />
-  {CF_BEACON_TOKEN && (
-    <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}></script>
-  )}
+  <Analytics />
 </head>
 <body>
   <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -159,6 +157,10 @@ const controller = repo + '/blob/main/moose/moose/controllers/moose_path_followi
     </section>
   </main>
   <footer class="wrap"><a href="/">Piero Flores</a><span>University of Birmingham · MSc Robotics</span></footer>
+  <script>
+    import { connectDetail } from '../../lib/project-return';
+    connectDetail();
+  </script>
   <script src="../../lib/moose-viewer.js"></script>
 </body>
 </html>

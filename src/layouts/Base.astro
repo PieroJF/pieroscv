@@ -3,11 +3,12 @@ import '../styles/global.css';
 import '../styles/motion.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { CF_BEACON_TOKEN } from '../data/analytics';
+import Analytics from '../components/Analytics.astro';
 
 interface Props { title: string; description: string; ogImage?: string; ogType?: string }
 const { title, description, ogImage = '/og.png', ogType = 'website' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const index = Astro.url.pathname.replace(/\/$/, '') === '/projects';
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -28,9 +29,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image" content={new URL(ogImage, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     <slot name="head" />
-    {CF_BEACON_TOKEN && (
-      <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}></script>
-    )}
+    {index ? <meta name="referrer" content="no-referrer" /> : <Analytics />}
   </head>
   <body id="top" class="min-h-dvh antialiased">
     <Header />

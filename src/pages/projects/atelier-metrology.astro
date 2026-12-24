@@ -1,5 +1,6 @@
 ---
 import { Image, getImage } from 'astro:assets';
+import { indexHref } from '../../lib/project-routes';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import ImageViewer from '../../components/ImageViewer.astro';
@@ -58,7 +59,7 @@ const enlarged = await Promise.all([...screenshots, ...figures].map(({src}) =>
 <Base title="Atelier · Laser metrology | Piero Flores" description={description} ogImage={social.src} ogType="article">
   <article class="wrap atelier" aria-labelledby="title">
     <nav class="project-nav" aria-label="Project links">
-      <a class="more back" href="/projects/#atelier-metrology"><Icon name="arrow" size={17}/>Back to projects</a>
+      <a class="more back" data-return href={indexHref('atelier-metrology')}><Icon name="arrow" size={17}/>Back to projects</a>
       <a class="more" href={repo}><Icon name="github" size={19}/>Atelier on GitHub<Icon name="upRight" size={16}/></a>
     </nav>
     <header class="overview">
@@ -221,6 +222,8 @@ const enlarged = await Promise.all([...screenshots, ...figures].map(({src}) =>
   </article>
   <ImageViewer />
   <script>
+    import { connectDetail } from '../../lib/project-return';
+    connectDetail();
     const band = document.querySelector<HTMLElement>('#distance-band')!;
     const limit = band.querySelector('select')!;
     const result = band.querySelector('output')!;

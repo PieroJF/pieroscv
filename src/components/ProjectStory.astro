@@ -72,6 +72,10 @@ const map = p.slug === 'lattice-planning' && p.image;
     </nav>
   </article>
   {p.image && <ImageViewer/>}
+  <script>
+    import { connectDetail } from '../lib/project-return';
+    connectDetail();
+  </script>
 </Base>
 <style>
   .story { padding-top: .75rem; overflow-wrap: anywhere; }
