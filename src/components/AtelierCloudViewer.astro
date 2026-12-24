@@ -1,0 +1,116 @@
+---
+import cutaway from '../assets/projects/atelier/cutaway.webp';
+import reference from '../assets/projects/atelier/reference.webp';
+import returns from '../assets/projects/atelier/returns.webp';
+import sweep from '../assets/projects/atelier/virtual-sweep.mp4?url';
+---
+<figure id="cloud-viewer" aria-label="Virtual scan of a steel cylinder">
+  <div class="stage">
+    <div class="bar">
+      <div role="group" aria-label="Point cloud view" hidden>
+        <button type="button" aria-controls="cutaway" aria-pressed="true">Cutaway</button>
+        <button type="button" aria-controls="comparison" aria-pressed="false">Compare</button>
+      </div>
+      <div class="legend" id="scan-key">
+        <span>Outer surface</span>
+        <span>Inner readings</span>
+      </div>
+      <span class="hint" hidden>Slide between the reference mesh and the scan</span>
+    </div>
+    <video id="cutaway" controls playsinline muted preload="metadata" width="1152" height="648"
+      poster={cutaway.src} aria-describedby="cutaway-caption"
+      aria-label="Silent twelve-second rotation of a simulated point cloud. A cutaway reveals amber rings of interior readings beneath the blue surface.">
+      <source src={sweep} type="video/mp4"/>
+    </video>
+    <div id="comparison" hidden>
+      <img src={returns.src} alt="Simulated point cloud of the cylinder" width={returns.width} height={returns.height}/>
+      <img class="reference" src={reference.src} alt="Reference mesh of the same cylinder in the same orientation" width={reference.width} height={reference.height}/>
+      <span class="side left">Mesh</span>
+      <span class="side right">Scan</span>
+      <span class="handle" aria-hidden="true"></span>
+      <input type="range" min="0" max="100" value="50" aria-label="Visible share of the reference mesh" aria-describedby="comparison-caption"/>
+    </div>
+  </div>
+  <figcaption>
+    <span id="cutaway-caption">The camera moves around a sample of the simulated point cloud. The cutaway reveals where the inner readings stop. The 12-second clip shows the data at presentation speed.</span>
+    <span id="comparison-caption" hidden>Drag the divider or use the arrow keys. Both images share the same scale and angle. The scan shows a sample of the points, so spacing alone cannot establish coverage.</span>
+  </figcaption>
+</figure>
+
+<script>
+  const cloud = document.querySelector<HTMLElement>('#cloud-viewer')!;
+  const video = cloud.querySelector('video')!;
+  const panel = cloud.querySelector<HTMLElement>('#comparison')!;
+  const range = panel.querySelector('input')!;
+  const options = cloud.querySelector<HTMLElement>('[role="group"]')!;
+  const buttons = options.querySelectorAll('button');
+
+  function split() {
+    const percent = range.valueAsNumber;
+    panel.style.setProperty('--split', percent + '%');
+    range.setAttribute('aria-valuetext', percent + '% mesh, ' + (100 - percent) + '% scan');
+    const boundary = panel.clientWidth * percent / 100;
+    panel.querySelector<HTMLElement>('.left')!.hidden = boundary < 85;
+    panel.querySelector<HTMLElement>('.right')!.hidden = panel.clientWidth - boundary < 85;
+  }
+
+  options.hidden = false;
+  range.addEventListener('input', split);
+  new ResizeObserver(() => { if (!panel.hidden) split(); }).observe(panel);
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      const compare = button.getAttribute('aria-controls') === panel.id;
+      if (compare) video.pause();
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      video.hidden = compare;
+      panel.hidden = !compare;
+      cloud.querySelector<HTMLElement>('#scan-key')!.hidden = compare;
+      cloud.querySelector<HTMLElement>('.hint')!.hidden = !compare;
+      cloud.querySelector<HTMLElement>('#cutaway-caption')!.hidden = compare;
+      cloud.querySelector<HTMLElement>('#comparison-caption')!.hidden = !compare;
+      if (compare) split();
+    });
+  });
+</script>
+
+<style>
+  figure { margin-block: 0 clamp(2.4rem,4vw,3.5rem); }
+  .stage { background: #06111c; color: white; border-radius: 16px; overflow: hidden; }
+  .bar, .legend, .legend span, [role=group] { display: flex; align-items: center; }
+  .bar { background: var(--color-ink); padding: .65rem 1.1rem; gap: 1rem; justify-content: space-between; }
+  [role=group] { gap: .25rem; }
+  button { min-height: 44px; padding-inline: 1.2rem; font-size: .95rem; font-weight: 600; border-radius: 8px; }
+  button:focus-visible { outline-color: #f8bc79; outline-offset: 1px; }
+  button:hover { background: #234660; color: white; }
+  button[aria-pressed=true] { background: #caf6ef; color: var(--color-ink); }
+  .legend, .hint { font-size: .9rem; color: #eff7fc; }
+  .legend { gap: 1.2rem; }
+  .legend span { gap: .5rem; }
+  .legend span::before { content: ''; height: .65rem; width: .65rem; border-radius: 50%; background: #76e2ff; }
+  .legend span + span::before { background: #ffbe68; }
+  video, #comparison { display: block; width: min(100%, calc(clamp(360px,57svh,660px) * 16 / 9)); aspect-ratio: 16/9; margin-inline: auto; }
+  video { height: auto; object-fit: contain; }
+  #comparison { --split: 50%; position: relative; }
+  #comparison img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .reference { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+  .side { position: absolute; top: 1rem; font-weight: 600; font-size: .95rem; padding: .35rem .75rem; border-radius: 6px; background: #06111cde; }
+  .left { left: .6rem; }
+  .right { right: .6rem; color: #76e2ff; }
+  .handle { position: absolute; left: var(--split); top: 0; bottom: 0; width: 2px; background: white; transform: translateX(-50%); }
+  .handle::before { content: '↔'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); display: grid; place-items: center; height: 42px; width: 42px; font-size: 1.4rem; color: var(--color-ink); background: white; border-radius: 50%; box-shadow: 0 1px 7px #06111c8c; }
+  input { position: absolute; inset: 0; height: 100%; width: 100%; margin: 0; cursor: ew-resize; opacity: 0; touch-action: pan-y; }
+  #comparison:focus-within { outline: 3px solid #ffbe68; outline-offset: -4px; }
+  figcaption { margin-top: .9rem; color: var(--color-muted); line-height: 1.55; font-size: .94rem; text-wrap: pretty; }
+  @container (max-width: 590px) {
+    .bar { flex-direction: column; gap: .5rem; padding: .55rem .6rem .7rem; }
+    .legend,.hint { font-size: .8rem; text-align: center; }
+    .legend { flex-wrap: wrap; gap: .45rem 1rem; justify-content: center; }
+    .side { font-size: .8rem; padding: .2rem .35rem; top: .5rem; }
+    .handle::before { width: 32px; height: 32px; font-size: 1rem; }
+    button { padding-inline: 1.1rem; }
+  }
+  @media (forced-colors: active) {
+    button[aria-pressed=true] { text-decoration: underline; }
+    .handle { background: CanvasText; }
+  }
+</style>

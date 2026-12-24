@@ -74,7 +74,7 @@ export const projects: Project[] = [
     slug: 'atelier-metrology', title: 'Laser inspection of steel cylinders',
     category: 'Robotics', period: '2026', context: 'MSc thesis, design and simulation', featured: true,
     summary: 'How close can a measurement be to a tolerance limit before the decision becomes uncertain? I designed a laser inspection machine and wrote its measurement pipeline.',
-    detail: 'For a 254 µm part tolerance, I set a design target of 25 µm expanded uncertainty (k=2). I modelled 11 sources of error, compared uncertainty propagation with Monte Carlo runs and designed a 43-part assembly. The pipeline passed 180 software tests. I evaluated the design in simulation. No physical prototype was built.',
+    detail: 'For a 254 µm part tolerance, I set a design target of 25 µm expanded uncertainty. I modelled the assembly in SolidWorks, replayed its motion in ROS 2 and compared three mesh resolutions. Refining the mesh reduced the mean absolute diameter error from 143 to 1.8 µm across four sections. Physical validation is still open.',
     stack: ['Python', 'SolidWorks', 'ROS 2', 'Gazebo', 'pytest'],
     repo: 'Atelier-Project---Optical-metrology-3D-laser-scanning',
     image: { src: reconstruction, alt: 'MSc thesis simulation, SIM1. A single revolution of the simulated laser scan reconstructs a section of the cylinder. The plots compare the radial profile with the reference and magnify the residual by 100.' },
@@ -83,7 +83,7 @@ export const projects: Project[] = [
       { src: pipeline, alt: 'MSc thesis, Figure 4 (p. 14). Simulated laser profile, reconstructed cross-section and residuals from the fitted circle.' },
       { src: fidelity, alt: 'MSc thesis, Figure 10. Refining the simulation mesh reduced the mean absolute diameter error from 143 to 1.8 µm across four sections. The RMS distance from the points to the mesh stayed at 2.5 µm.' },
     ],
-    links: [['Uncertainty study', 'https://github.com/PieroJF/Atelier-Project---Optical-metrology-3D-laser-scanning/blob/main/docs/uncertainty-primer.md']],
+    links: [['Explore Atelier', '/projects/atelier-metrology/'], ['Primer', 'https://github.com/PieroJF/Atelier-Project---Optical-metrology-3D-laser-scanning/blob/main/docs/uncertainty-primer.md']],
   },
   {
     slug: 'moose-navigation', title: 'Terrain mapping for a Clearpath Moose',

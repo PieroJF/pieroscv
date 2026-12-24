@@ -1,0 +1,119 @@
+---
+const meshes = [
+  { name: 'Coarse', insideB: '30.8%' },
+  { name: 'Medium', insideB: '0%' },
+  { name: 'Fine', insideB: '0%' },
+];
+const initial = meshes[2];
+---
+<section id="coverage" aria-labelledby="coverage-title">
+  <div class="story">
+    <p class="kicker">Scan coverage</p>
+    <h2 id="coverage-title">Where the inner signal drops out</h2>
+    <p>I checked 62 stations along the cylinder. Near the end, the bore widened beyond the probe’s range. At station A, every direction I probed inside the cylinder gave a valid return. At the next station, B, that share fell to {meshes[0].insideB} on the coarse mesh and 0% on the other two.</p>
+    <p>Every outer point was valid at both stations on all three meshes. With this probe setting, I saw no inner returns at the final four stations on the fine mesh.</p>
+  </div>
+
+  <figure>
+    <div class="toolbar">
+      <h3 id="coverage-results">Valid returns</h3>
+      <div class="filters" role="group" aria-label="Mesh resolution" hidden>
+        {meshes.map(({ name, insideB }) => (
+          <button type="button" aria-pressed={name === initial.name} data-inside={insideB}>{name}</button>
+        ))}
+      </div>
+    </div>
+    <table aria-labelledby="coverage-results" aria-describedby="coverage-key">
+      <thead>
+        <tr>
+          <td class="mesh">{initial.name} mesh</td>
+          <th scope="col">Station A</th>
+          <th scope="col">Station B</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Inside</th>
+          <td>100%</td>
+          <td class="inside-b" style={`--share: ${initial.insideB}`}>{initial.insideB}</td>
+        </tr>
+        <tr>
+          <th scope="row">Outside</th>
+          <td>100%</td>
+          <td>100%</td>
+        </tr>
+      </tbody>
+    </table>
+    <span class="sr-only" role="status"></span>
+    <figcaption id="coverage-key">
+      <b>Inside</b> counts valid probe directions. <b>Outside</b> counts valid surface points. Neither percentage measures accuracy.
+    </figcaption>
+  </figure>
+</section>
+<script>
+  const coverage = document.querySelector<HTMLElement>('#coverage')!;
+  const controls = coverage.querySelector<HTMLElement>('.filters')!;
+  const choices = controls.querySelectorAll('button');
+  const reading = coverage.querySelector<HTMLElement>('.inside-b')!;
+  const mesh = coverage.querySelector('.mesh')!;
+  const announcement = coverage.querySelector('[role="status"]')!;
+
+  choices.forEach(button => {
+    button.addEventListener('click', () => {
+      const share = button.dataset.inside!;
+      choices.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+      mesh.textContent = `${button.textContent} mesh`;
+      reading.textContent = share;
+      reading.style.setProperty('--share', share);
+      announcement.textContent = `${mesh.textContent}. Inside at station B, ${share} of directions gave a valid return.`;
+    });
+  });
+  controls.hidden = false;
+</script>
+<style>
+  section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6rem clamp(2rem, 5vw, 5rem);
+    align-items: center;
+    border-top: 1px solid var(--color-hairline);
+    padding-block: clamp(3rem, 5vw, 4.5rem);
+    scroll-margin-top: 1rem;
+  }
+  h2 { margin-top: .6rem; }
+  .story p:not(.kicker) { color: var(--color-muted); margin-top: .9rem; max-width: 64ch; line-height: 1.65; text-wrap: pretty; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+  h3 { font-size: 1.35rem; }
+  .filters button[aria-pressed="true"] { background: var(--color-accent); color: white; font-weight: 650; }
+  table { width: 100%; table-layout: fixed; text-align: left; margin-top: .8rem; font-variant-numeric: tabular-nums; }
+  th, td { padding-block: .8rem; border-bottom: 1px solid var(--color-hairline); }
+  :is(th,td):first-child { width: 28%; }
+  :is(th,td):not(:first-child) { padding-left: clamp(.75rem, 2vw, 1.5rem); }
+  thead { color: var(--color-muted); font-size: .92rem; }
+  th { font-weight: 600; }
+  tbody td { font: 650 clamp(1.45rem, 2.4vw, 2rem)/1.1 var(--font-display); letter-spacing: -.04em; }
+  tbody td::after {
+    content: '';
+    display: block;
+    height: .6rem;
+    margin-top: .45rem;
+    border-radius: 3px;
+    background:
+      linear-gradient(var(--color-accent), var(--color-accent)) left / var(--share, 100%) 100% no-repeat,
+      repeating-linear-gradient(125deg, var(--wash) 0 3px, var(--edge) 3px 5px);
+  }
+  figcaption { color: var(--color-muted); font-size: .92rem; margin-top: .9rem; line-height: 1.55; text-wrap: pretty; }
+  @media (max-width: 840px) {
+    section { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .filters { flex-basis: 100%; }
+    .filters button { flex: 1; }
+    table, thead { font-size: .875rem; }
+    :is(th,td):first-child { width: 35%; }
+  }
+  @media (forced-colors: active) {
+    button[aria-pressed="true"] { text-decoration: underline; }
+    tbody td::after { display: none; }
+  }
+</style>
