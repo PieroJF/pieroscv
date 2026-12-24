@@ -202,6 +202,10 @@ export function initViewer(root: HTMLElement) {
   viewport.addEventListener('pointerup', release);
   viewport.addEventListener('pointercancel', release);
   viewport.addEventListener('lostpointercapture', release);
+  // Keep a fast orbit from becoming a browser fling that eats the next tap.
+  viewport.addEventListener('touchmove', event => {
+    if (event.cancelable) event.preventDefault();
+  }, { passive: false });
   viewport.addEventListener('wheel', e => {
     if (e.ctrlKey || e.metaKey || !e.deltaY) return;
     const next = clamp(camera().zoom - Math.sign(e.deltaY)*0.2, 0.8, maxZoom());

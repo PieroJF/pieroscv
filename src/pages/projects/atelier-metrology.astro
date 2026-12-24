@@ -234,6 +234,10 @@ const enlarged = await Promise.all([...screenshots, ...figures].map(({src}) =>
     band.hidden = false;
   </script>
 </Base>
+<style is:global>
+  /* Do not delay the first canvas paint for a cross-document screenshot. */
+  @view-transition { navigation: none; }
+</style>
 <style>
   .atelier { --gap: clamp(2rem, 5vw, 4.5rem); padding-bottom: var(--gap); }
   .project-nav, .links, .sections { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.5rem; }

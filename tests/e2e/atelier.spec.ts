@@ -157,6 +157,28 @@ test('Shift and drag pans both comparison panes together', async ({ page }) => {
 test.describe('touch interaction', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 760 } });
 
+  test('zoom works on the first tap after a fast one-finger orbit', async ({ page }) => {
+    await page.goto(atelier);
+    const { viewport, zoom, button } = syntheticViewer(page);
+    await viewport.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = (await viewport.boundingBox())!;
+    const client = await page.context().newCDPSession(page);
+    try {
+      const point = (step: number) => [{
+        x: x + width * (0.5 + step * 0.03), y: y + height * (0.5 - step * 0.025), id: 0,
+      }];
+      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(0) });
+      for (let step = 1; step <= 6; step++) {
+        await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(step) });
+      }
+      await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await button('Zoom in').tap();
+      await expect(zoom).toHaveText('120%');
+    } finally {
+      await client.detach();
+    }
+  });
+
   test('spreading two fingers zooms in on the synthetic model', async ({ page }) => {
     await page.goto(atelier);
     const { viewport, zoom } = syntheticViewer(page);
