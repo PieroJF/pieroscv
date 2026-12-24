@@ -38,6 +38,7 @@ import { projects, topics } from '../data/projects';
     el, text: [el.textContent, el.dataset.search].join(' ').replace(/\s+/g, ' ').toLowerCase()
   }));
   let topic = 'All';
+  let pendingRestore: number | undefined;
   function apply() {
     let visible = 0;
     const words = search.value.toLowerCase().trim().split(/\s+/);
@@ -51,6 +52,7 @@ import { projects, topics } from '../data/projects';
     reset.hidden = topic === 'All' && !search.value;
   }
   function update() {
+    window.clearTimeout(pendingRestore);
     const url = new URL(location.href);
     url.hash = '';
     if (topic==='All') url.searchParams.delete('area');
@@ -61,6 +63,7 @@ import { projects, topics } from '../data/projects';
     apply();
   }
   function restore() {
+    window.clearTimeout(pendingRestore);
     const url = new URL(location.href);
     const params = url.searchParams;
     topic = buttons.find(b=>b.textContent===params.get('area'))?.textContent || 'All';
@@ -87,6 +90,11 @@ import { projects, topics } from '../data/projects';
   tools.hidden = false;
   connectIndex();
   restore();
+  window.addEventListener('popstate', () => {
+    // The browser can restore form values after popstate, even when the hash stays the same.
+    window.clearTimeout(pendingRestore);
+    pendingRestore = window.setTimeout(restore, 0);
+  });
   window.addEventListener('hashchange', restore);
   window.addEventListener('pageshow', e => { if (e.persisted) restore(); });
 </script>

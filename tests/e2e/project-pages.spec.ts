@@ -107,6 +107,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       expect(await controls.count()).toBeGreaterThan(0);
       for (const action of await controls.all()) {
         const bounds = await action.boundingBox();
+        expect(bounds?.width, path).toBeGreaterThanOrEqual(44);
         expect(bounds?.height, path).toBeGreaterThanOrEqual(44);
       }
     }

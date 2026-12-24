@@ -33,6 +33,33 @@ for (const width of [390, 1440]) {
   });
 }
 
+test('Back and Forward restore distinct filters without a hash', async ({ page }) => {
+  await page.goto('/projects/');
+  const search = page.getByRole('searchbox');
+  const filters = page.getByRole('group', { name: 'Filter projects' });
+  const selected = filters.getByRole('button', { pressed: true });
+  const result = page.getByRole('article');
+
+  await filters.getByRole('button', { name: 'AI & automation' }).click();
+  await search.fill('assistant');
+  await page.getByRole('link', { name: 'Booking system', exact: true }).click();
+  await expect(page.locator('#bora-pms')).toBeFocused();
+  await filters.getByRole('button', { name: 'Robotics' }).click();
+  await search.fill('moose');
+
+  await page.goBack();
+  await expect(page).toHaveURL('/projects/?area=AI+%26+automation&q=assistant');
+  await expect(search).toHaveValue('assistant');
+  await expect(selected).toHaveText('AI & automation');
+  await expect(result).toHaveAttribute('id', 'hotel-ai-chatbot');
+
+  await page.goForward();
+  await expect(page).toHaveURL('/projects/?area=Robotics&q=moose');
+  await expect(search).toHaveValue('moose');
+  await expect(selected).toHaveText('Robotics');
+  await expect(result).toHaveAttribute('id', 'moose-navigation');
+});
+
 test('independent home visit does not inherit an older filter', async ({ page }) => {
   await openMap(page);
   await page.getByRole('link', { name: 'Piero Flores, home' }).click();
