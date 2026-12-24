@@ -77,14 +77,11 @@ test('filters persist across reload, clear empty results and reveal linked work'
   await expect(page.locator('#bora-pms h2')).toBeInViewport();
 });
 
-test('keyboard runs both directions with reduced motion',async({page})=>{
-  await page.emulateMedia({reducedMotion:'reduce'});
+test('engineering notes follow the featured projects on the home page', async ({ page }) => {
   await page.goto('/');
-  const button = page.getByRole('button',{name:'Run cycle'});
-  await button.press('Enter');
-  await expect(page.locator('#workpiece')).toHaveAttribute('transform','translate(294 351)');
-  await page.getByRole('button',{name:'Return part'}).press('Space');
-  await expect(page.locator('#workpiece')).toHaveAttribute('transform','translate(125 351)');
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
+    'Atelier', 'Featured work', 'Engineering notes',
+  ]);
 });
 
 test('small screens have no horizontal scroll', async ({page})=>{

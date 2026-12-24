@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import Robot from '../components/Robot.astro';
 import AtelierSpotlight from '../components/AtelierSpotlight.astro';
 import Featured from '../components/Featured.astro';
 import Icon from '../components/Icon.astro';
@@ -48,13 +47,6 @@ const person = {
     <div class="featured-grid">
       {projects.filter(p=>p.featured && p !== atelier).sort((a,b)=>Number(!!b.image)-Number(!!a.image)).map(p=><Featured project={p} />)}
     </div>
-  </section>
-  <section class="wrap arm-demo block-section" aria-labelledby="arm-title">
-    <div>
-      <h2 id="arm-title">Pick and place</h2>
-      <p class="pitch">Run a cycle to move the part between fixtures. The arm uses inverse kinematics to work out the two joint angles for each position of the gripper.</p>
-    </div>
-    <Robot />
   </section>
   <section class="wrap block-section" aria-labelledby="notes">
     <SectionHeading id="notes" title="Engineering notes" href="/blog/" label="All posts" />
