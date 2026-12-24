@@ -73,6 +73,11 @@ test('mobile navigation and actual point coordinates by keyboard', async ({ page
   await expect(output).toContainText('X -9.0155 m, Y -18.8547 m, Z -3.6939 m');
   await slider.press('ArrowRight');
   await expect(output).toContainText('Point 2 · X -8.8593 m');
+  await slider.press('Escape');
+  await expect(slider).toBeFocused();
+  await slider.press('Home');
+  await expect(slider).toHaveValue('1');
+  await expect(output).toHaveText('Point 1 · X -9.0155 m, Y -18.8547 m, Z -3.6939 m');
   await page.getByRole('button', { name: 'Reference', exact: true }).click();
   await expect(slider).toHaveAttribute('max', '49241');
   await expect(output).toContainText('X -10.3787 m, Y -26.6542 m, Z -1.2756 m');

@@ -338,7 +338,7 @@ if (floor && ctx) {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (stage.classList.contains('expanded')) expand();
-    else setPoint(-1);
+    else setPoint(e.target === picker ? 0 : -1);
   });
   one('#download').onclick = () => {
     // Restore the exported coordinates, order, RGB values and original line endings.
