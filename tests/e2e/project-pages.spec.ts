@@ -87,3 +87,28 @@ test('examples stay local', async ({ page }) => {
   }
   expect(calls).toEqual([]);
 });
+
+for (const width of [320, 390, 768, 1024, 1440]) {
+  test('case widths and readable actions ' + width, async ({ page }) => {
+    test.setTimeout(120000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ['/projects/', ...ids.map(projectHref)]) {
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveJSProperty('scrollWidth', width);
+      if (path === '/projects/clearpath-moose/') await expect(page.locator('#explorer')).toBeVisible();
+      else if (path !== '/projects/')
+        await expect(
+          page.locator('[data-evidence] label:visible,#arc-study label:visible').first(),
+        ).toBeVisible();
+      const controls = page.locator(
+        '[data-return],.primary-case,[data-evidence] label:visible,#arc-study label:visible,#explorer button:visible',
+      );
+      expect(await controls.count()).toBeGreaterThan(0);
+      for (const action of await controls.all()) {
+        const bounds = await action.boundingBox();
+        expect(bounds?.height, path).toBeGreaterThanOrEqual(44);
+      }
+    }
+  });
+}
