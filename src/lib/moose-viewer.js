@@ -12,6 +12,7 @@ const stage = one('.stage'),
 const floor = grid.getContext('2d'),
   ctx = cloud.getContext('2d');
 const full = one('#full');
+const picker = one('#point-number');
 const min = Math.min,
   max = Math.max,
   clamp = (x, a, b) => min(b, max(a, x));
@@ -36,6 +37,7 @@ let W,
   panX,
   panY,
   selected = -1,
+  showTip = false,
   preset = '3D',
   tick = 0,
   moved = false;
@@ -49,11 +51,21 @@ const swatches = (z) => {
     b = ramp[i + 1];
   return a.map((v, j) => Math.round(v + (b[j] - v) * (f - i)));
 };
+function setPoint(k, pointer = false) {
+  selected = k;
+  showTip = pointer;
+  picker.value = String(k < 0 ? 1 : k + 1);
+  one('#point-readout').textContent = k < 0 ? 'Select a point' :
+    'Point ' + (k + 1) + ' · ' + scan.axes.map((axis, j) =>
+      'XYZ'[j] + '\u00a0' + axis[verts[3 * k + j]] + '\u00a0m').join(', ');
+  request();
+}
 function select(i) {
   active = i;
   scan = datasets[i];
   verts = Uint8Array.from(atob(scan.vertices), (c) => c.charCodeAt(0));
   const n = verts.length / 3;
+  picker.max = String(n);
   const axes = scan.axes.map((a) => a.map(Number));
   bounds = axes.map((a) => ({
     lo: a[0],
@@ -83,12 +95,11 @@ function view(name) {
   zoom = 1;
   panX = 0;
   panY = 0;
-  selected = -1;
-  request();
+  setPoint(0);
 }
 function resize() {
-  W = stage.clientWidth;
-  H = stage.clientHeight;
+  W = cloud.clientWidth;
+  H = cloud.clientHeight;
   dpr = min(2, devicePixelRatio, Math.sqrt(3400000 / (W * H)));
   w = Math.round(W * dpr);
   h = Math.round(H * dpr);
@@ -110,16 +121,13 @@ function draw() {
     cy = Math.cos(yaw),
     sp = Math.sin(pitch),
     cp = Math.cos(pitch);
-  const top = W < 660 ? 84 : W < 1030 ? 58 : 44;
-  const bottom = W < 890 ? 96 : 65;
-  const height = max(135, H - top - bottom);
   const x0 = W / 2 + panX,
-    y0 = top + height * 0.5 + panY;
+    y0 = H / 2 + panY;
   // Orthographic projection. One scale factor for all three axes preserves slopes.
   const span = Math.abs(sy) + Math.abs(cy);
   const fitH = 13.6 * cp + 40 * span * sp;
   const scale =
-    min((W - (W < 660 ? 26 : 94)) / (40 * span), height / (fitH * (1 - 0.22 * Math.sin(2 * pitch)))) * zoom;
+    min((W - (W < 660 ? 26 : 94)) / (40 * span), (H - 14) / fitH) * zoom;
   floor.clearRect(0, 0, W, H);
   function project(x, y, z) {
     return [x0 + (cy * x + sy * y) * scale, y0 + ((sy * x - cy * y) * sp - z * cp) * scale];
@@ -179,6 +187,7 @@ function draw() {
     }
   }
   ctx.putImageData(pixels, 0, 0);
+  one('#map-fallback').hidden = true;
   tip.hidden = true;
   if (selected !== -1) {
     const px = screen[2 * selected] / dpr,
@@ -192,13 +201,15 @@ function draw() {
       ctx.lineWidth = 2 * dpr;
       ctx.strokeStyle = 'white';
       ctx.stroke();
-      tip.textContent = scan.axes
-        .map((a, j) => 'XYZ'[j] + '   ' + label(+a[verts[3 * selected + j]]) + ' m')
-        .join('\n');
-      tip.hidden = false;
-      tip.style.left =
-        clamp(px + (px > W - 135 ? -tip.offsetWidth - 15 : 15), 7, W - tip.offsetWidth - 7) + 'px';
-      tip.style.top = clamp(py - tip.offsetHeight / 2, 8, H - tip.offsetHeight - 8) + 'px';
+      if (showTip) {
+        tip.textContent = scan.axes
+          .map((a, j) => 'XYZ'[j] + '   ' + label(+a[verts[3 * selected + j]]) + ' m')
+          .join('\n');
+        tip.hidden = false;
+        tip.style.left =
+          clamp(px + (px > W - 135 ? -tip.offsetWidth - 15 : 15), 7, W - tip.offsetWidth - 7) + 'px';
+        tip.style.top = clamp(py - tip.offsetHeight / 2, 8, H - tip.offsetHeight - 8) + 'px';
+      }
     }
   }
   all('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === preset)));
@@ -222,8 +233,7 @@ function inspect(px, py) {
       }
     }
   }
-  selected = selected === best ? -1 : best;
-  request();
+  setPoint(selected === best ? -1 : best, true);
 }
 function move(dx, dy) {
   panX = clamp(panX + dx, -W * zoom * 0.5, W * zoom * 0.5);
@@ -248,107 +258,109 @@ function local(e) {
   return { x: e.clientX - box.left, y: e.clientY - box.top };
 }
 let start, pan;
-cloud.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0 && e.button !== 1) return;
-  cloud.setPointerCapture(e.pointerId);
-  start = local(e);
-  fingers.set(e.pointerId, start);
-  moved = fingers.size > 1;
-  pan = e.shiftKey || e.button === 1;
-});
-cloud.addEventListener('pointermove', (e) => {
-  if (!fingers.has(e.pointerId)) return;
-  const old = fingers.get(e.pointerId),
-    pos = local(e);
-  if (!moved && Math.hypot(start.x - pos.x, start.y - pos.y) < 4) return;
-  moved = true;
-  fingers.set(e.pointerId, pos);
-  if (fingers.size === 2) {
-    const peer = Array.from(fingers.values()).find((p) => p !== pos);
-    const separation = (p) => max(5, Math.hypot(peer.x - p.x, peer.y - p.y));
-    magnify(separation(pos) / separation(old), (peer.x + old.x) * 0.5, (peer.y + old.y) * 0.5);
-    move((pos.x - old.x) / 2, (pos.y - old.y) / 2);
-  } else if (pan || e.shiftKey) move(pos.x - old.x, pos.y - old.y);
-  else rotate((pos.x - old.x) * 0.008, (pos.y - old.y) * 0.008);
-});
-cloud.addEventListener('pointerup', (e) => {
-  if (!moved && fingers.has(e.pointerId)) inspect(start.x, start.y);
-  fingers.delete(e.pointerId);
-});
-for (const type of ['pointercancel', 'lostpointercapture'])
-  cloud.addEventListener(type, (e) => fingers.delete(e.pointerId));
-cloud.addEventListener(
-  'wheel',
-  (e) => {
-    if (
-      e.ctrlKey ||
-      e.metaKey ||
-      (!e.shiftKey && !stage.classList.contains('expanded') && document.activeElement !== cloud)
-    )
-      return;
+if (floor && ctx) {
+  cloud.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.button !== 1) return;
+    cloud.setPointerCapture(e.pointerId);
+    start = local(e);
+    fingers.set(e.pointerId, start);
+    moved = fingers.size > 1;
+    pan = e.shiftKey || e.button === 1;
+  });
+  cloud.addEventListener('pointermove', (e) => {
+    if (!fingers.has(e.pointerId)) return;
+    const old = fingers.get(e.pointerId),
+      pos = local(e);
+    if (!moved && Math.hypot(start.x - pos.x, start.y - pos.y) < 4) return;
+    moved = true;
+    fingers.set(e.pointerId, pos);
+    if (fingers.size === 2) {
+      const peer = Array.from(fingers.values()).find((p) => p !== pos);
+      const separation = (p) => max(5, Math.hypot(peer.x - p.x, peer.y - p.y));
+      magnify(separation(pos) / separation(old), (peer.x + old.x) * 0.5, (peer.y + old.y) * 0.5);
+      move((pos.x - old.x) / 2, (pos.y - old.y) / 2);
+    } else if (pan || e.shiftKey) move(pos.x - old.x, pos.y - old.y);
+    else rotate((pos.x - old.x) * 0.008, (pos.y - old.y) * 0.008);
+  });
+  cloud.addEventListener('pointerup', (e) => {
+    if (!moved && fingers.has(e.pointerId)) inspect(start.x, start.y);
+    fingers.delete(e.pointerId);
+  });
+  for (const type of ['pointercancel', 'lostpointercapture'])
+    cloud.addEventListener(type, (e) => fingers.delete(e.pointerId));
+  cloud.addEventListener(
+    'wheel',
+    (e) => {
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        (!e.shiftKey && !stage.classList.contains('expanded') && document.activeElement !== cloud)
+      )
+        return;
+      e.preventDefault();
+      const p = local(e);
+      magnify(Math.exp(-clamp((e.deltaY || e.deltaX) * (e.deltaMode ? 16 : 1), -160, 160) * 0.00175), p.x, p.y);
+    },
+    { passive: false },
+  );
+  cloud.addEventListener('keydown', (e) => {
+    const delta = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (delta) {
+      const [x, y] = delta;
+      if (e.shiftKey) move(x * 20, y * 20);
+      else rotate(x * 0.14, y * 0.12);
+    } else if (e.key === '=' || e.key === '+') magnify(1.25);
+    else if (e.key === '-') magnify(0.8);
+    else if (e.key === 'Home') view('3D');
+    else return;
     e.preventDefault();
-    const p = local(e);
-    magnify(Math.exp(-clamp((e.deltaY || e.deltaX) * (e.deltaMode ? 16 : 1), -160, 160) * 0.00175), p.x, p.y);
-  },
-  { passive: false },
-);
-cloud.addEventListener('keydown', (e) => {
-  const delta = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-  if (delta) {
-    const [x, y] = delta;
-    if (e.shiftKey) move(x * 20, y * 20);
-    else rotate(x * 0.14, y * 0.12);
-  } else if (e.key === '=' || e.key === '+') magnify(1.25);
-  else if (e.key === '-') magnify(0.8);
-  else if (e.key === 'Home') view('3D');
-  else return;
-  e.preventDefault();
-});
-all('[data-source]').forEach((b) => (b.onclick = () => select(Number(b.dataset.source))));
-all('[data-view]').forEach((b) => (b.onclick = () => view(b.dataset.view)));
-one('#plus').onclick = () => magnify(1.25);
-one('#minus').onclick = () => magnify(0.8);
-one('#reset').onclick = () => view('3D');
-function expand() {
-  const expanded = stage.classList.toggle('expanded');
-  full.setAttribute('aria-pressed', String(expanded));
-  full.setAttribute('aria-label', (full.title = expanded ? 'Exit expanded view' : 'Expand viewer'));
-  full.querySelector('use').setAttribute('href', expanded ? '#shrink' : '#grow');
-  for (const node of all('header,footer,main>section,.caption')) node.inert = expanded;
+  });
+  all('[data-source]').forEach((b) => (b.onclick = () => select(Number(b.dataset.source))));
+  all('[data-view]').forEach((b) => (b.onclick = () => view(b.dataset.view)));
+  one('#plus').onclick = () => magnify(1.25);
+  one('#minus').onclick = () => magnify(0.8);
+  one('#reset').onclick = () => view('3D');
+  function expand() {
+    const expanded = stage.classList.toggle('expanded');
+    full.setAttribute('aria-pressed', String(expanded));
+    full.setAttribute('aria-label', (full.title = expanded ? 'Exit expanded view' : 'Expand viewer'));
+    full.querySelector('use').setAttribute('href', expanded ? '#shrink' : '#grow');
+    for (const node of all('header,footer,main>section,.caption')) node.inert = expanded;
+    resize();
+    full.focus({ preventScroll: true });
+  }
+  full.onclick = expand;
+  one('.watch').addEventListener('click', () =>
+    one('video')
+      .play()
+      .catch(() => {}),
+  );
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (stage.classList.contains('expanded')) expand();
+    else setPoint(-1);
+  });
+  one('#download').onclick = () => {
+    // Restore the exported coordinates, order, RGB values and original line endings.
+    const nl = scan.header.includes('\r\n') ? '\r\n' : '\n',
+      axes = scan.axes;
+    const rows = [scan.header];
+    for (let i = 0; i < verts.length; i += 3) {
+      const z = verts[i + 2];
+      rows.push(axes[0][verts[i]] + ' ' + axes[1][verts[i + 1]] + ' ' + axes[2][z] + ' ' + scan.rgb[z] + nl);
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([rows.join('')], { type: 'application/octet-stream' }));
+    a.download = scan.name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  };
+  picker.addEventListener('input', () => setPoint(picker.valueAsNumber - 1));
+  picker.addEventListener('focus', () => setPoint(picker.valueAsNumber - 1));
+  select(0);
+  one('#explorer').hidden = false;
   resize();
-  full.focus({ preventScroll: true });
+  new ResizeObserver(resize).observe(cloud);
 }
-full.onclick = expand;
-one('.watch').addEventListener('click', () =>
-  one('video')
-    .play()
-    .catch(() => {}),
-);
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  if (stage.classList.contains('expanded')) expand();
-  else {
-    selected = -1;
-    request();
-  }
-});
-one('#download').onclick = () => {
-  // Restore the exported coordinates, order, RGB values and original line endings.
-  const nl = scan.header.includes('\r\n') ? '\r\n' : '\n',
-    axes = scan.axes;
-  const rows = [scan.header];
-  for (let i = 0; i < verts.length; i += 3) {
-    const z = verts[i + 2];
-    rows.push(axes[0][verts[i]] + ' ' + axes[1][verts[i + 1]] + ' ' + axes[2][z] + ' ' + scan.rgb[z] + nl);
-  }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([rows.join('')], { type: 'application/octet-stream' }));
-  a.download = scan.name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-};
-new ResizeObserver(resize).observe(stage);
-select(0);
-resize();

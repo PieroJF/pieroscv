@@ -1,5 +1,7 @@
 ---
 import '../../styles/moose.css';
+import { indexHref, projectHref } from '../../lib/project-routes';
+import { profile } from '../../data/profile';
 import { CF_BEACON_TOKEN } from '../../data/analytics';
 import poster from '../../assets/projects/moose/webots.jpg';
 import clip from '../../assets/projects/moose/webots.mp4?url';
@@ -7,7 +9,7 @@ import architecture from '../../assets/projects/moose/architecture.png';
 
 const title = 'LiDAR mapping on a hillside | Piero Flores';
 const description = 'Explore two 3D LiDAR maps from a Clearpath Moose in Webots. Piero Flores explains how he mapped uneven ground for autonomous navigation.';
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(projectHref('moose-navigation'), Astro.site);
 const repo = 'https://github.com/PieroJF/Autonomous-Navigation-and-3D-Mapping-for-Grass-Cutting-Robots-on-Inclined-Terrains';
 const controller = repo + '/blob/main/moose/moose/controllers/moose_path_following/moose_path_following.c';
 ---
@@ -45,7 +47,7 @@ const controller = repo + '/blob/main/moose/moose/controllers/moose_path_followi
   <header>
     <nav class="wrap" aria-label="Portfolio">
       <a class="brand" href="/" aria-label="Piero Flores, home"><img src="/favicon.svg" alt="" width="41" height="28" /><span>Piero Flores</span></a>
-      <a class="back" href="/projects/#moose-navigation">Projects</a>
+      <a class="back" data-return href={indexHref('moose-navigation')}>Projects</a>
       <span class="crumb" aria-current="page">Clearpath Moose</span>
       <a class="repo" href={repo} target="_blank" rel="noopener">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
     </nav>
@@ -54,19 +56,26 @@ const controller = repo + '/blob/main/moose/moose/controllers/moose_path_followi
     <section class="intro">
       <div>
         <h1>Mapping a hillside with LiDAR</h1>
-        <p>Our Clearpath Moose could steer around a tree and still get stuck on open ground. I built the C software that mapped slope and roughness for our grass-cutting robot in Webots.</p>
+        <p>Our Clearpath Moose could steer around a tree and still get stuck on open ground. I built the C software that mapped slope and roughness for our grass-cutting robot in Webots. I assigned a terrain cost only after three readings in a cell.</p>
       </div>
       <a class="watch" href="#simulation"><svg aria-hidden="true"><use href="#play"/></svg>Watch the simulation</a>
     </section>
-    <figure id="explorer" aria-label="Interactive 3D point clouds from Webots">
+    <section id="map-fallback" aria-label="Map readings">
+      <p>The five-minute scan contains 51,300 points. The separate reference map contains 49,241.
+        We could see a cell after one reading. I needed three to rate its slope and roughness.
+        The video and method are available below.</p>
+    </section>
+    <figure id="explorer" hidden aria-label="Interactive 3D point clouds from Webots">
       <div class="stage">
-        <canvas id="grid" aria-hidden="true"></canvas>
-        <canvas id="points" tabindex="0" aria-label="3D terrain map. Use arrow keys to rotate, plus and minus to zoom, Shift and arrows to pan, and Home to reset." aria-describedby="interpret" role="img">This viewer needs a browser with Canvas support.</canvas>
-        <div id="tip" hidden></div>
+        <div class="map-view">
+          <canvas id="grid" aria-hidden="true"></canvas>
+          <canvas id="points" tabindex="0" aria-label="3D terrain map. Use arrow keys to rotate, plus and minus to zoom, Shift and arrows to pan, and Home to reset." aria-describedby="interpret" role="img">This viewer needs a browser with Canvas support.</canvas>
+          <div id="tip" hidden></div>
+        </div>
         <div class="sources">
           <div class="group" role="group" aria-label="Point cloud source">
-            <button data-source="0" title="Map from the video" aria-pressed="true">Video<span> map</span></button>
-            <button data-source="1" title="Map from the repository" aria-pressed="false">GitHub<span> map</span></button>
+            <button data-source="0" title="Map from the video" aria-pressed="true">5 min scan</button>
+            <button data-source="1" title="Map from the repository" aria-pressed="false">Reference</button>
           </div>
           <output id="count" aria-live="polite"></output>
         </div>
@@ -86,14 +95,18 @@ const controller = repo + '/blob/main/moose/moose/controllers/moose_path_followi
           </div>
           <button class="square" title="Reset view" id="reset" aria-label="Reset view"><svg aria-hidden="true"><use href="#undo"/></svg></button>
         </div>
-        <div class="instructions">
-          <span class="mouse">Drag to rotate · Shift + scroll to zoom · Click to inspect</span>
-          <span class="touch">Drag to rotate · Pinch to zoom · Tap a point</span>
+        <div class="point-picker">
+          <label for="point-number">Point number</label>
+          <input id="point-number" type="range" min="1" step="1" value="1" />
+          <output id="point-readout" for="point-number" aria-live="polite" aria-atomic="true"></output>
         </div>
-        <noscript>Enable JavaScript to explore the two PLY maps. The project video and methods are available below.</noscript>
       </div>
       <figcaption class="caption">
-        <span id="interpret" aria-live="polite"></span>
+        <div>
+          <span id="interpret" aria-live="polite"></span>
+          <p>Drag or use the arrow keys to rotate. Pinch or use + and − to zoom.
+            Tap a point or use the point number slider. Home resets the camera.</p>
+        </div>
         <button id="download"><svg aria-hidden="true"><use href="#save"/></svg>Download PLY</button>
       </figcaption>
     </figure>
@@ -136,6 +149,13 @@ const controller = repo + '/blob/main/moose/moose/controllers/moose_path_followi
           <img alt="The four workstreams connect wheel odometry, sensor fusion, Piero’s LiDAR mapping pipeline and slope-aware navigation." width="1600" height="833" loading="lazy" src={architecture.src} />
         </div>
       </details>
+    </section>
+    <section>
+      <nav class="case-links" aria-label="Continue exploring">
+        <a data-related href={projectHref('lattice-planning')}>Compare motion planners</a>
+        <a href="/cv/">View CV</a>
+        <a href={'mailto:' + profile.email}>Email Piero</a>
+      </nav>
     </section>
   </main>
   <footer class="wrap"><a href="/">Piero Flores</a><span>University of Birmingham · MSc Robotics</span></footer>

@@ -62,3 +62,57 @@ test('the narrow viewer draws points, changes perspective and exits expanded mod
   await page.keyboard.press('Escape');
   await expect(page.locator('.stage')).toHaveCSS('position', 'relative');
 });
+
+test('mobile navigation and actual point coordinates by keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto('/projects/clearpath-moose/');
+  await expect(page.getByRole('link', { name: 'Projects', exact: true })).toBeVisible();
+  const slider = page.getByRole('slider', { name: 'Point number' });
+  const output = page.locator('#point-readout');
+  await slider.press('Home');
+  await expect(output).toContainText('X -9.0155 m, Y -18.8547 m, Z -3.6939 m');
+  await slider.press('ArrowRight');
+  await expect(output).toContainText('Point 2 · X -8.8593 m');
+  await page.getByRole('button', { name: 'Reference', exact: true }).click();
+  await expect(slider).toHaveAttribute('max', '49241');
+  await expect(output).toContainText('X -10.3787 m, Y -26.6542 m, Z -1.2756 m');
+  const expand = page.getByRole('button', { name: 'Expand viewer' });
+  await expand.click();
+  await slider.press('ArrowRight');
+  await expect(output).toContainText('Point 2 ·');
+  await page.keyboard.press('Escape');
+  await expect(expand).toBeFocused();
+  await expect(slider).toBeVisible();
+});
+
+test.describe('Moose without scripts', () => {
+  test.use({ javaScriptEnabled: false });
+  test('explains both maps and keeps video controls', async ({ page }) => {
+    await page.goto('/projects/clearpath-moose/');
+    await expect(page.locator('#map-fallback')).toContainText('51,300');
+    await expect(page.locator('#map-fallback')).toContainText('49,241');
+    await expect(page.locator('#explorer button:visible')).toHaveCount(0);
+    await expect(page.locator('video')).toHaveAttribute('preload', 'none');
+    await expect(page.locator('video')).toHaveAttribute('controls');
+  });
+});
+
+test('map controls leave the points unobstructed in portrait and landscape', async ({ page }) => {
+  await page.goto('/projects/clearpath-moose/');
+  for (const [width, height] of [[320, 844], [568, 320], [768, 1024], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    const expand = page.getByRole('button', { name: 'Expand viewer' });
+    await expand.click();
+    const slider = page.getByRole('slider', { name: 'Point number' });
+    await slider.press('End');
+    const cloud = (await page.locator('#points').boundingBox())!;
+    const picker = (await page.locator('.point-picker').boundingBox())!;
+    expect(cloud.height).toBeGreaterThan(120);
+    expect(cloud.y + cloud.height).toBeLessThanOrEqual(picker.y);
+    expect(picker.y + picker.height).toBeLessThanOrEqual(height);
+    await page.getByRole('button', { name: 'Top', exact: true }).click();
+    await page.getByRole('button', { name: 'Reset view' }).click();
+    await page.keyboard.press('Escape');
+    await expect(expand).toBeFocused();
+  }
+});
