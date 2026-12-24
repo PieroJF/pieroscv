@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import cutaway from '../assets/projects/atelier/cutaway.webp';
+import { atelier, atelierPath } from '../data/projects';
+import Icon from './Icon.astro';
+---
+<article class="featured spotlight" data-project={atelier.slug}>
+  <a href={atelierPath} class="open">
+    <div class="topline">
+      <span>Flagship project</span>
+      <span>{atelier.period}</span>
+    </div>
+    <Image src={cutaway} alt="A cutaway through a simulated laser scan reveals the inside of a steel cylinder."
+      widths={[400, 640, 960, 1200]} sizes="(max-width: 720px) 90vw, (max-width: 1320px) 45vw, 576px"
+      loading="eager" fetchpriority="high" quality={90} />
+    <div class="title">
+      <h2>{atelier.title}</h2>
+      <span class="viewer-link">Open 3D viewer <Icon name="arrow" size={19}/></span>
+    </div>
+    <p>Laser metrology for steel cylinders</p>
+  </a>
+</article>
+<style>
+  .open { display: block; border-radius: 18px; background: #06111c; color: white; padding: clamp(1.1rem,2vw,1.75rem); }
+  .open:hover { color: white; }
+  .open:focus-visible { outline-offset: 5px; }
+  .topline,.title,.viewer-link { display: flex; align-items: center; }
+  .topline,.title { justify-content: space-between; gap: .5rem; }
+  .topline { font-size: .95rem; font-weight: 550; color: #8be8e1; }
+  .topline span + span { font-variant-numeric: tabular-nums; color: #bfd6e1; }
+  img { width: 100%; height: auto; display: block; }
+  h2 { color: white; font-size: clamp(2rem,3.4vw,3rem); }
+  .open p { color: #c4d8e6; margin: .4rem 0 0; font-size: 1rem; line-height: 1.45; }
+  .viewer-link { gap: .45rem; color: #8be8e1; font-weight: 600; font-size: .95rem; }
+  .open:is(:hover,:focus-visible) .viewer-link { color: white; text-decoration: underline; text-underline-offset: 4px; }
+  @media (prefers-reduced-motion: no-preference) {
+    img { transition: transform .4s ease; }
+    .open:is(:hover,:focus-visible) img { transform: scale(1.035); }
+  }
+  @media (max-width: 420px), (min-width: 721px) and (max-width: 900px) {
+    .open { padding: 1rem; }
+    .open p, .viewer-link, .topline { font-size: .875rem; }
+    .viewer-link { gap: .2rem; }
+  }
+</style>

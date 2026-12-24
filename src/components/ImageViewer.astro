@@ -56,6 +56,7 @@ import Icon from './Icon.astro';
         transition.onfinish = e => { if (e.target === transition) resetTransition(); };
       }
     }
+    viewer.classList.toggle('portrait', slide.hasAttribute('data-portrait'));
     picture.alt = slide.dataset.caption ?? slide.querySelector('img')!.alt;
     picture.src = slide.href;
     caption.textContent = picture.alt;
@@ -66,9 +67,11 @@ import Icon from './Icon.astro';
     opener.addEventListener('click', e => {
       if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || !viewer.showModal) return;
       e.preventDefault();
-      slides = [...opener.closest('figure')!.querySelectorAll('a')];
-      viewer.querySelector('strong')!.textContent = opener.closest('article')!.querySelector('h2')!.textContent;
-      show(0);
+      const gallery = opener.closest<HTMLElement>('.gallery')!;
+      slides = [...gallery.querySelectorAll<HTMLAnchorElement>('a.preview, a[data-caption]')];
+      viewer.querySelector('strong')!.textContent =
+        gallery.dataset.galleryTitle ?? gallery.closest('article')?.querySelector('h2')?.textContent ?? 'Project images';
+      show(slides.indexOf(opener));
       viewer.showModal();
     });
   });
@@ -133,6 +136,9 @@ import Icon from './Icon.astro';
     .viewer-controls { flex-direction: column; font-size: .92rem; }
     .step { width: 100%; }
     .viewer-art { height: min(64vw, 50dvh); }
+  }
+  @media (min-height: 481px) {
+    .viewer.portrait .viewer-art { height: min(68dvh, max(50dvh, 94dvh - 248px), 900px); }
   }
   @media (max-height: 480px) {
     .viewer-art { height: 45dvh; }

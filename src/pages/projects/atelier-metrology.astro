@@ -1,0 +1,317 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ImageViewer from '../../components/ImageViewer.astro';
+import AtelierSyntheticViewer from '../../components/AtelierSyntheticViewer.astro';
+import AtelierCloudViewer from '../../components/AtelierCloudViewer.astro';
+import AtelierCoverage from '../../components/AtelierCoverage.astro';
+import AtelierArcStudy from '../../components/AtelierArcStudy.astro';
+import cutaway from '../../assets/projects/atelier/cutaway.webp';
+import cloud from '../../assets/projects/atelier/cloudcompare-sweep.png';
+import solidworks from '../../assets/projects/atelier/solidworks-assembly.png';
+import rviz from '../../assets/projects/atelier/rviz-replay.png';
+import { atelier as project } from '../../data/projects';
+import { profile } from '../../data/profile';
+
+const repo = `${profile.github}/${project.repo}`;
+const description = 'Rotate a synthetic point cloud and compare it with the reference mesh. See how I tested a virtual laser inspection system for steel cylinders.';
+const social = await getImage({ src: cutaway, width: 1200, format: 'png' });
+const meshStudy = [
+  { mesh: 'Coarse', error: '143.0' },
+  { mesh: 'Medium', error: '16.4' },
+  { mesh: 'Fine', error: '1.8' },
+];
+// Aggregate counts from the full fine sweep, never the subsampled display cloud.
+const totalPoints = 7_310_365;
+const bands = [
+  [1, 2_280_037], [2.5, 5_000_858], [5, 6_981_501], [7.5, 7_290_883], [10, 7_309_913],
+].map(([width, count]) => ({
+  width, outside: (totalPoints - count).toLocaleString('en-GB'),
+  percent: (100 * count / totalPoints).toFixed(4),
+}));
+// Fitted offsets in µm, rounded to two decimals for the four continuous profiles.
+const fittedOffsets = [50.09, 49.93, 49.87, 50.04];
+const screenshots = [
+  {
+    src: cloud, name: 'CloudCompare',
+    alt: 'CloudCompare toolbar and layers beside the overlapping simulated point clouds from full-length sweeps.',
+    caption: 'Full-length sweeps in CloudCompare. The colours in this screenshot do not represent a calibrated error scale.',
+  },
+  {
+    src: solidworks, name: 'SolidWorks',
+    alt: 'The SolidWorks assembly with its vertical column, support and measuring head.',
+    caption: 'The assembly in SolidWorks. Checking the mating surfaces revealed a gap hidden by the simplified model.',
+  },
+  {
+    src: rviz, name: 'RViz',
+    alt: 'RViz displays and camera controls alongside a ROS 2 replay of the virtual inspection system.',
+    caption: 'Motion replay in RViz. The demonstration exaggerates the motion for visibility. Its duration does not represent a production cycle.',
+  },
+];
+const figureLabels = ['SIM1 · Reconstructing a section', 'Figure 2 · Laser triangulation', 'Figure 4 · From profile to residuals', 'Figure 10 · Mesh resolution'];
+const figures = [project.image, ...project.gallery];
+const enlarged = await Promise.all([...screenshots, ...figures].map(({src}) =>
+  getImage({src, width: Math.min(src.width, 1800), format: 'webp', quality: 95})
+));
+---
+<Base title="Atelier · Laser metrology | Piero Flores" description={description} ogImage={social.src} ogType="article">
+  <article class="wrap atelier" aria-labelledby="title">
+    <nav class="project-nav" aria-label="Project links">
+      <a class="more back" href="/projects/#atelier-metrology"><Icon name="arrow" size={17}/>Back to projects</a>
+      <a class="more" href={repo}><Icon name="github" size={19}/>Atelier on GitHub<Icon name="upRight" size={16}/></a>
+    </nav>
+    <header class="overview">
+      <div>
+        <h1 id="title">Atelier</h1>
+        <p class="kicker">MSc Robotics · University of Birmingham</p>
+      </div>
+      <p class="lead">I designed a laser inspection system for machined steel cylinders. Rotate the synthetic sleeve below to see how a surface scan relates to its mesh, then explore the findings from my MSc project.</p>
+    </header>
+
+    <AtelierSyntheticViewer />
+    <nav class="sections" aria-label="On this page">
+      <a href="#coverage">Probe reach</a>
+      <a href="#thesis-scan">Thesis scan</a>
+      <a href="#offset-test">Offset test</a>
+      <a href="#screenshots">Design and simulation</a>
+      <a href="#mesh-study">Mesh study</a>
+      <a href="#figures">Thesis figures</a>
+      <a href="#arc-study">Try the circle fit <Icon name="arrow" size={17}/></a>
+    </nav>
+
+    <AtelierCoverage />
+
+    <section id="thesis-scan" class="recording split" aria-labelledby="scan-title">
+      <div class="story">
+        <p class="kicker">MSc simulation</p>
+        <h2 id="scan-title">Inside the original scan</h2>
+        <p>I wrote the measurement pipeline in Python and tested it on a virtual workpiece. These recorded views show that simulation. The amber rings end before the outer surface does.</p>
+        <p>Play the clip to follow the cut along the bore, or compare two aligned stills of the mesh and the sampled scan.</p>
+      </div>
+      <AtelierCloudViewer />
+    </section>
+
+    <section id="screenshots" class="gallery" data-gallery-title="Atelier · Design and simulation" aria-labelledby="design-title">
+      <div class="split">
+        <div class="story">
+          <p class="kicker">CloudCompare</p>
+          <h2 id="design-title">What the point cloud tells us</h2>
+          <p>I checked 7.31 million simulated points against the fine mesh. The root mean square (RMS) distance was 2.49&nbsp;µm, close to the 2.5&nbsp;µm noise level I had set in the simulation.</p>
+          <p>Most of those points came from the outside. The overall distance could look excellent even when an entire section of the bore was missing. That’s why I checked the two surfaces separately.</p>
+          <details>
+            <summary>How close were the points?</summary>
+            <p>Of the 7,310,365 points evaluated, 452 were more than 10&nbsp;µm from the mesh. This checks how faithfully the simulation sampled its surface. It cannot establish the accuracy of a physical scanner.</p>
+            <div id="distance-band" hidden>
+              <label for="band-limit">Distance to the mesh</label>
+              <select id="band-limit">
+                {bands.map(({width, outside, percent}) => (
+                  <option value={width} data-outside={outside} data-percent={percent} selected={width === 10}>±{width} µm</option>
+                ))}
+              </select>
+              <output for="band-limit" aria-live="polite"></output>
+            </div>
+          </details>
+        </div>
+        <figure>
+          <a class="preview" href={enlarged[0].src} aria-label="Enlarge the CloudCompare view">
+            <Image src={cloud} alt={screenshots[0].alt} widths={[480, 860, 1300]} sizes="(max-width: 840px) 90vw, 55vw" quality={90} />
+            <span class="expand"><Icon name="expand" size={17}/></span>
+          </a>
+          <figcaption>{screenshots[0].caption}</figcaption>
+        </figure>
+      </div>
+      <h3 class="tools-title">From SolidWorks to ROS 2</h3>
+      <div class="pair">
+        {screenshots.slice(1).map(({src, alt, name, caption}, index) => (
+          <figure>
+            <a class="preview" data-portrait href={enlarged[index+1].src} aria-label={`Enlarge the ${name} view`}>
+              <Image src={src} alt={alt} quality={90} />
+              <span class="expand"><Icon name="expand" size={17}/></span>
+            </a>
+            <figcaption>{caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="observations">
+        <div class="story">
+          <h3>A support that only looked seated</h3>
+          <p>I repositioned the supports and checked contact and hole alignment. The revised CAD model passed all six checks, including preservation of the original volume and overall dimensions. The joint still needs physical testing.</p>
+        </div>
+        <div class="story">
+          <h3>Motion without measurements</h3>
+          <p>During ROS 2 replay, I counted the samples reaching each station. One configuration completed its motion but left some stations empty. I excluded missing readings from the error statistics and reported the gaps separately.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="split" id="mesh-study" aria-labelledby="mesh-title">
+      <div class="story">
+        <p class="kicker">Checking the reference</p>
+        <h2 id="mesh-title">How can a scan be 143&nbsp;µm off in diameter?</h2>
+        <p>In a separate study, I scanned three meshes of the same solid. The points followed the flat facets closely even on the coarsest mesh. Fitting a circle to them still gave the wrong diameter.</p>
+        <p>I compared the fits with the nominal CAD dimensions. Across four outer sections, the mean absolute diameter error fell from 143.0 to 1.8&nbsp;µm as the mesh became finer.</p>
+        <a class="more" href="#figures">See the thesis figures <Icon name="arrow" size={17}/></a>
+      </div>
+      <div class="mesh-results">
+        <table>
+          <caption>Two references for the same scan</caption>
+          <thead>
+            <tr>
+              <th scope="col">Mesh</th>
+              <th scope="col">RMS distance<br/>to mesh</th>
+              <th scope="col">Mean absolute<br/>diameter error</th>
+            </tr>
+          </thead>
+          <tbody>
+            {meshStudy.map(({mesh,error}) => (
+              <tr><th scope="row">{mesh}</th><td>≈ 2.5 µm</td><td>{error} µm</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="note">I used six stations for the distance to the mesh and four uninterrupted outer sections for diameter. Each resolution had one run with a different noise seed.</p>
+      </div>
+    </section>
+
+    <section id="offset-test" class="offset-study" aria-labelledby="offset-title">
+      <div class="story">
+        <h3 id="offset-title">Could the fit recover a deliberate offset?</h3>
+        <p>I shifted the virtual part off axis by 50&nbsp;µm and fitted circles to the four uninterrupted outer profiles. I recovered between 49.9 and 50.1&nbsp;µm of that shift. This tests the centre estimate under one simulated mounting condition.</p>
+      </div>
+      <figure class="offset-plot">
+        <h3>Recovered offset</h3>
+        <ol>
+          {fittedOffsets.map((value, i) => (
+            <li>
+              <span>Profile {i+1}</span>
+              <span class="track" aria-hidden="true" style={`--position: ${100 * (value - 49.8) / 0.4}%`}></span>
+              <b>{value.toFixed(2)} µm</b>
+            </li>
+          ))}
+        </ol>
+        <figcaption>Each row spans 49.8 to 50.2 µm. The centre mark is the 50 µm shift I applied.</figcaption>
+      </figure>
+    </section>
+
+    <section id="figures" class="gallery" aria-labelledby="figures-title" data-gallery-title="Atelier · Thesis figures">
+      <h2 id="figures-title">Thesis figures</h2>
+      <p class="note">Select a figure to enlarge it. The section reconstruction and the full-length sweep above are separate simulations.</p>
+      <div class="plates">
+        {figures.map(({src, alt}, i) => (
+          <figure>
+            <a class="preview" href={enlarged[screenshots.length+i].src} aria-label={`Enlarge ${figureLabels[i]}`}>
+              <Image src={src} alt={alt} width={Math.min(900,src.width)} quality={90} />
+              <span class="expand"><Icon name="expand" size={17}/></span>
+            </a>
+            <figcaption>{figureLabels[i]}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <AtelierArcStudy />
+    <section class="further story" aria-labelledby="reading">
+      <h2 id="reading">Explore the methods</h2>
+      <p>The public code uses independently generated synthetic profiles. The research scans, editable CAD and acquisition software remain private. I evaluated the design in simulation. Physical validation is still open.</p>
+      <div class="links">
+        <a class="more" href={`${repo}/blob/main/demos/circle_fit_monte_carlo.py`}>Original 60° Python example <Icon name="upRight" size={16}/></a>
+        <a class="more" href={`${repo}/blob/main/docs/uncertainty-primer.md`}>Measurement uncertainty guide <Icon name="upRight" size={16}/></a>
+      </div>
+    </section>
+  </article>
+  <ImageViewer />
+  <script>
+    const band = document.querySelector<HTMLElement>('#distance-band')!;
+    const limit = band.querySelector('select')!;
+    const result = band.querySelector('output')!;
+    function showCounts() {
+      const { percent, outside } = limit.selectedOptions[0].dataset;
+      result.textContent = `${percent}% inside the band · ${outside} points outside`;
+    }
+    limit.addEventListener('change', showCounts);
+    showCounts();
+    band.hidden = false;
+  </script>
+</Base>
+<style>
+  .atelier { --gap: clamp(2rem, 5vw, 4.5rem); padding-bottom: var(--gap); }
+  .project-nav, .links, .sections { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.5rem; }
+  .project-nav { justify-content: space-between; padding-top: .8rem; }
+  .back :global(svg) { transform: rotate(180deg); }
+  .overview, .split, .observations, .offset-study { display: grid; gap: var(--gap); align-items: center; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .overview { grid-template-columns: 2fr 3fr; padding-block: clamp(1rem,2vw,1.8rem) clamp(1.6rem,3vw,2.4rem); }
+  h1 { font-size: clamp(3.2rem,6.4vw,5.6rem); margin: 0 0 .5rem -.045em; line-height: 1; }
+  .lead, .story p:not(.kicker) { color: var(--color-muted); line-height: 1.65; text-wrap: pretty; }
+  .lead { font-size: clamp(1.04rem, 1.4vw, 1.19rem); max-width: 64ch; }
+  .sections { margin: -1.5rem 0 1.25rem; gap: .1rem clamp(1rem,3vw,2.5rem); }
+  .sections a { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; font-size: .95rem; color: var(--color-accent); }
+  .sections a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .sections :global(svg), .story .more :global(svg) { transform: rotate(90deg); }
+  section { scroll-margin-top: 1rem; }
+  .gallery, #mesh-study, .recording { border-top: 1px solid var(--color-hairline); padding-block: var(--gap); }
+  .recording { grid-template-columns: minmax(0, 39fr) minmax(0, 61fr); }
+  .recording :global(#cloud-viewer) { min-width: 0; margin: 0; container-type: inline-size; }
+  #screenshots .split { grid-template-columns: minmax(0, 39fr) minmax(0, 61fr); }
+  .story h2 { margin-top: .5rem; }
+  .story p:not(.kicker) { margin-top: .85rem; max-width: 64ch; }
+  .story a { margin-top: .75rem; }
+  summary { padding: .7rem 0; margin-top: .45rem; color: var(--color-accent); cursor: pointer; font-weight: 600; }
+  summary:focus-visible { outline: 3px solid #1677ce; outline-offset: 3px; }
+  #distance-band { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .65rem 1rem; align-items: center; }
+  #distance-band select { border: 1px solid var(--edge); border-radius: 8px; padding: .6rem; min-height: 44px; background: white; }
+  #distance-band output { flex-basis: 100%; font-variant-numeric: tabular-nums; color: var(--color-accent); font-weight: 600; }
+  .preview { display: block; position: relative; cursor: zoom-in; overflow: hidden; border-radius: 12px; background: white; border: 1px solid var(--color-hairline); }
+  .preview img { width: 100%; display: block; }
+  .expand { position: absolute; right: 10px; bottom: 10px; border-radius: 8px; padding: 9px; color: white; background: #0b2339eb; }
+  .preview:is(:hover,:focus-visible) .expand { background: var(--color-accent); }
+  figcaption, .note { font-size: .92rem; color: var(--color-muted); margin-top: .75rem; line-height: 1.55; text-wrap: pretty; }
+  .tools-title { margin: 2.6rem 0 1.25rem; }
+  .pair { display: grid; grid-template-columns: minmax(0, 35fr) minmax(0, 100fr); gap: clamp(.8rem, 2.5vw, 2rem); max-width: 850px; margin-inline: auto; }
+  .pair .preview img { object-fit: contain; max-height: min(44svh, 430px); }
+  .pair figure:first-child img { background: #f1f1f1; }
+  .observations { margin-top: 2.5rem; align-items: start; }
+  .observations h3 { font-size: 1.3rem; }
+  .mesh-results { padding: clamp(1rem, 2.5vw, 2rem); background: var(--wash); border-radius: 14px; }
+  table { width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+  caption { font: 650 1.35rem/1.25 var(--font-display); text-align: left; letter-spacing: -.035em; padding-bottom: .5rem; }
+  th,td { padding: .75rem 0; border-bottom: 1px solid var(--color-hairline); }
+  thead { font-size: .88rem; color: var(--color-muted); }
+  th:first-child { text-align: left; }
+  td:last-child { font-weight: 650; color: var(--color-accent); }
+  .offset-study { padding-bottom: var(--gap); }
+  .offset-plot h3 { font-size: 1.35rem; margin-bottom: .6rem; }
+  .offset-plot li { display: grid; grid-template-columns: auto 1fr 5.5em; gap: 1rem; align-items: center; font-variant-numeric: tabular-nums; }
+  .offset-plot b { text-align: right; font-weight: 600; }
+  .track { height: 36px; position: relative; background: linear-gradient(var(--edge),var(--edge)) center / 100% 1px no-repeat; }
+  .track::before,.track::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .track::before { height: 100%; border-left: 2px dashed var(--color-muted); }
+  .track::after { left: var(--position); width: 12px; height: 12px; background: var(--color-accent); border-radius: 50%; }
+  .plates { display: grid; grid-template-columns: 1fr 1fr; gap: 1.65rem; margin-top: 1.6rem; }
+  .plates .preview { padding: .65rem; }
+  .plates img { height: clamp(11rem, 20vw, 17rem); object-fit: contain; }
+  .plates figcaption { font-weight: 570; color: var(--color-ink); }
+  .further { margin-top: var(--gap); }
+  .links { margin-top: .5rem; }
+  @media (max-width: 840px) {
+    .overview, .split, .observations, .offset-study, #screenshots .split { grid-template-columns: 1fr; gap: 1.3rem; }
+    .overview { gap: .85rem; }
+    .project-nav { gap: .2rem; }
+    .project-nav a { font-size: .88rem; }
+    .sections { margin-top: -1rem; }
+    .sections a { font-size: .9rem; }
+    .pair { grid-template-columns: minmax(0, 42fr) minmax(0, 100fr); }
+  }
+  @media (max-width: 620px) {
+    .pair, .plates { grid-template-columns: minmax(0, 1fr); gap: 1.35rem; }
+    .pair figure:first-child .preview img { max-height: min(41svh, 340px); }
+    .plates img { height: auto; max-height: 225px; }
+    .mesh-results { font-size: .875rem; }
+    thead { font-size: .8rem; }
+    .mesh-results :is(td,th):not(:first-child) { padding-left: .35rem; }
+    .project-nav { justify-content: space-between; }
+    .project-nav a { font-size: .82rem; gap: .28rem; }
+    .sections { gap: 0 1rem; }
+    .sections a { font-size: .86rem; }
+    .offset-plot li { gap: .55rem; font-size: .9rem; }
+  }
+</style>

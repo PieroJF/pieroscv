@@ -1,0 +1,141 @@
+---
+import Icon from './Icon.astro';
+const comparisons = [
+  ['pair', 'Side by side'], ['split', 'Split'], ['overlay', 'Overlay'],
+  ['mesh', 'Mesh'], ['cloud', 'Cloud'],
+];
+---
+<div class="synthetic-slot">
+  <div id="synthetic-viewer" role="group" aria-label="Synthetic 3D viewer" data-view="cutaway" hidden>
+    <div class="sv-head">
+      <div class="modes" role="group" aria-label="3D view">
+        <button type="button" data-panel="cutaway" aria-pressed="true">Cutaway</button>
+        <button type="button" data-panel="compare" aria-pressed="false">Compare</button>
+      </div>
+      <span class="demo-tag">Synthetic 3D model</span>
+      <button type="button" data-expand aria-label="Expand viewer" aria-pressed="false">
+        <Icon name="expand" size={18}/><span>Expand</span>
+      </button>
+    </div>
+    <div class="modes variants" role="group" aria-label="Comparison mode" hidden>
+      {comparisons.map(([id, name]) => (
+        <button type="button" data-mode={id} aria-pressed={id === 'pair'}>{name}</button>
+      ))}
+    </div>
+    <div id="synthetic-viewport" tabindex="0" role="img" aria-label="Interactive synthetic hollow sleeve"
+      aria-describedby="synthetic-help">
+      <canvas data-cloud aria-hidden="true"></canvas>
+      <canvas data-solid aria-hidden="true"></canvas>
+      <span class="key" data-legend><span>Outer surface</span><span>Inner rings</span></span>
+      <span class="tag mesh-tag" hidden>Reference mesh</span>
+      <span class="tag cloud-tag" hidden>Point cloud</span>
+      <span class="split-line" hidden aria-hidden="true"></span>
+    </div>
+    <div class="sv-controls">
+      <button type="button" data-rotate aria-pressed="false">
+        <Icon name="play" size={18}/><span>Rotate</span>
+      </button>
+      <label class="parameter">
+        <span>Cutaway</span>
+        <input type="range" min="0" max="100" step="1" value="41" aria-label="Cutaway" />
+        <span class="amount">41%</span>
+      </label>
+      <div class="zoom">
+        <button type="button" aria-label="Zoom out" data-step="-1">−</button>
+        <span data-zoom>100%</span>
+        <button type="button" aria-label="Zoom in" data-step="1">+</button>
+      </div>
+      <button type="button" data-reset>
+        <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6 M3 10a9 9 0 1 1 3 9"/></svg>
+        Reset
+      </button>
+    </div>
+    <p id="synthetic-help">Drag or use the arrows to rotate. Hold Shift to pan. Pinch or scroll to zoom. Q/E to roll, Home to reset.</p>
+  </div>
+  <dialog id="synthetic-expanded" aria-label="Expanded synthetic model"></dialog>
+  <p class="explain" hidden><strong>Synthetic example.</strong> Your browser generates this sleeve from a fictional profile. The thesis results below come from a different part.</p>
+  <noscript>Enable JavaScript for the interactive synthetic model. The recorded scan and the thesis figures are available below.</noscript>
+</div>
+<script>
+  import { initViewer } from '../lib/atelier/viewer';
+  initViewer(document.querySelector<HTMLElement>('#synthetic-viewer')!);
+</script>
+<style>
+  .synthetic-slot { margin-bottom: clamp(2.5rem,4vw,3.5rem); }
+  #synthetic-viewer { --base: #050f1a; --navy: #102940; --mint: #c8f5ee; background: var(--base); color: white; border-radius: 16px; overflow: hidden; font-size: .94rem; }
+  .sv-head,.sv-controls,.modes,.zoom,button,.key,.key span,.parameter { display: flex; align-items: center; }
+  .sv-head,.sv-controls { background: var(--navy); padding: 9px 16px; gap: .7rem; }
+  .modes { gap: .25rem; }
+  .demo-tag { color: var(--mint); margin-left: auto; font-weight: 550; }
+  button { color: #f8fbff; gap: .42rem; justify-content: center; min-height: 44px; min-width: 44px; border-radius: 7px; font-weight: 600; padding: .5rem .88rem; }
+  button:disabled { opacity: .45; cursor: default; }
+  button:hover:not(:disabled) { background: #234660; color: white; }
+  button[aria-pressed="true"]:not([data-expand]) { color: var(--navy); background: var(--mint); }
+  button:focus-visible,input:focus-visible { outline-color: #ffbe68; outline-offset: 1px; }
+  [data-expand] { border: 1px solid #7191a6; }
+  .variants { justify-content: center; flex-wrap: wrap; padding: 6px; background: #0a1e30; }
+  .variants button { font-size: .9rem; }
+  #synthetic-viewport { position: relative; height: clamp(310px, min(44vw,53svh),600px); overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+  #synthetic-viewport:active { cursor: grabbing; }
+  #synthetic-viewport:focus-visible { outline: 3px solid #ffbe68; outline-offset: -3px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  [data-view="cutaway"] [data-solid], [data-view="cloud"] [data-solid], [data-view="mesh"] [data-cloud] { display: none; }
+  [data-view="pair"] canvas { width: 50%; }
+  [data-view="pair"] [data-cloud] { left: 50%; }
+  [data-view="pair"] #synthetic-viewport::after { content:''; position:absolute; top:0; bottom:0; left:50%; width:1px; background:#3d5365; }
+  [data-view="split"] [data-solid] { clip-path: inset(0 calc(100% - var(--divider)) 0 0); }
+  [data-view="overlay"] [data-solid] { opacity: var(--opacity); }
+  .key,.tag { position: absolute; top: 10px; left: 12px; font-size: .86rem; font-weight: 550; background: #050f1ad9; padding: .25rem .46rem; border-radius: 6px; pointer-events: none; }
+  .key { gap: .9rem; }
+  .key span { gap: .45rem; }
+  .key span::before { content: ''; width: .6rem; height: .6rem; border-radius: 50%; background: #76e2ff; }
+  .key span + span::before { background: #ffbe68; }
+  .cloud-tag { left: auto; right: 12px; color: #76e2ff; }
+  .split-line { position: absolute; top: 0; bottom: 0; left: var(--divider); width: 44px; transform: translateX(-50%); cursor: ew-resize; }
+  .split-line::after,.split-line::before { content: ''; position: absolute; left: 50%; transform: translateX(-50%); width: 2px; background: white; height: 100%; }
+  .split-line::after { content:'↔'; display:grid; place-items:center; height:40px; width:40px; top:calc(50% - 20px); color:var(--navy); font-size:1.38rem; border-radius:50%; box-shadow: 0 1px 8px #00162788; }
+  .parameter { flex:1; min-width:0; gap:.8rem; font-weight:550; }
+  .parameter input { height:44px; min-width:0; flex:1; cursor:pointer; accent-color:#63dfd0; }
+  .amount,[data-zoom] { text-align:center; font-variant-numeric:tabular-nums; min-width:3.25rem; }
+  .zoom { margin-left:auto; }
+  .zoom button { font-size:1.4rem; padding:0; }
+  #synthetic-help { font-size:.85rem; text-align:center; padding:.6rem 1rem; background:#0a1e30; color:#d1e3ed; }
+  .explain { margin-top:.8rem; line-height:1.55; color:var(--color-muted); font-size:.94rem; }
+  #synthetic-expanded { margin:0; padding:0; width:100%; max-width:none; height:100dvh; max-height:none; background:#050f1a; color:white; }
+  :global(html:has(#synthetic-expanded[open])) { overflow:hidden; }
+  #synthetic-expanded #synthetic-viewer { min-height:100%; display:flex; flex-direction:column; border-radius:0; }
+  #synthetic-expanded #synthetic-viewport { flex:1; min-height:190px; height:auto; }
+  @media (max-width: 740px) {
+    .sv-head,.sv-controls { padding: .4rem .5rem; gap:.3rem; }
+    .sv-controls { flex-wrap:wrap; justify-content:space-between; }
+    .sv-controls .parameter { order:-1; flex: 0 0 100%; padding-inline: .45rem; }
+    .zoom { margin:0; }
+    #synthetic-viewer { font-size:.875rem; }
+    #synthetic-viewport { height: clamp(230px, 65vw, 370px); }
+    button,.variants button { padding:.4rem .62rem; font-size:.86rem; }
+    .demo-tag { font-size:.78rem; text-align:right; max-width:10ch; line-height:1.24; }
+    [data-expand] span { display:none; }
+    .tag,.key { font-size:.78rem; top:.35rem; left:.4rem; }
+    .cloud-tag { left:auto; right:.4rem; }
+    #synthetic-help { font-size:.8rem; padding:.6rem; }
+    [data-view="pair"] #synthetic-viewport { height:clamp(360px,94vw,490px); }
+    [data-view="pair"] canvas { width:100%;height:50%; }
+    [data-view="pair"] [data-cloud] { top:50%;left:0; }
+    [data-view="pair"] .cloud-tag { top:calc(50% + .35rem); left:.4rem; right:auto; }
+    [data-view="pair"] #synthetic-viewport::after { top:50%;left:0;width:100%;height:1px; }
+  }
+  @media (max-width: 410px) {
+    .variants { display: grid; grid-template-columns: repeat(6, 1fr); }
+    .variants button { grid-column: span 2; padding-inline: .25rem; }
+    .variants button:nth-child(n+4) { grid-column: span 3; }
+    .sv-controls button { padding-inline:.3rem; gap:.2rem; }
+    .sv-controls button svg { display:none; }
+    .sv-head { flex-wrap:wrap; }
+    .demo-tag { max-width:none; margin:0; padding-inline:.55rem; }
+    .sv-head [data-expand] { margin-left:auto; order:1; }
+    .sv-head .demo-tag { order:2; width:100%; text-align:left; }
+    .key { gap:.6rem; }
+    .amount,[data-zoom] { min-width:2.8rem; }
+  }
+  @media (forced-colors: active) { button[aria-pressed=true] { text-decoration:underline; } }
+</style>

@@ -1,12 +1,22 @@
 ---
-import type { Project } from '../data/projects';
+import { atelier, atelierPath, type Project } from '../data/projects';
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
 import ProjectGallery from './ProjectGallery.astro';
 interface Props { project: Project }
 const { project: p } = Astro.props;
 ---
-<article class="project" id={p.slug} tabindex="-1" data-category={p.category}>
+<article class:list={['project', { flagship: p === atelier }]} id={p.slug} tabindex="-1" data-category={p.category}>
+  {p === atelier && (
+    <header class="flagship-heading">
+      <div>
+        <span class="kicker">Flagship project</span>
+        <h2>{p.title}</h2>
+        <p class="subject">Laser metrology for steel cylinders</p>
+      </div>
+      <a href={atelierPath} class="btn">Explore Atelier <Icon name="arrow" size={18}/></a>
+    </header>
+  )}
   <div class="project-meta">
     <span class="kicker">{p.category}</span>
     <span>{p.context}</span>
@@ -14,7 +24,7 @@ const { project: p } = Astro.props;
     {p.image && <ProjectGallery project={p} cover={p.image} />}
   </div>
   <div class="project-main">
-    <h2>{p.title}</h2>
+    {p !== atelier && <h2>{p.title}</h2>}
     <p>{p.summary}</p>
     <p>{p.detail}</p>
     <ul class="stack">{p.stack.map(s=><li>{s}</li>)}</ul>
@@ -24,3 +34,31 @@ const { project: p } = Astro.props;
     </div>}
   </div>
 </article>
+<style>
+  .flagship {
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    padding: clamp(1.1rem,3vw,2.4rem);
+    border-radius: 16px;
+    margin-block: .25rem 2rem;
+    grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+    gap: 1.6rem clamp(1.25rem,4vw,3.2rem);
+    align-items: center;
+  }
+  .flagship:target { box-shadow: none; }
+  .flagship-heading { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; justify-content: space-between; }
+  .flagship h2 { font-size: clamp(2.6rem, 4.4vw, 4rem); margin-top: .45rem; }
+  .flagship .project-main p:first-child { margin-top: 0; }
+  .flagship .subject { font: 600 clamp(1.1rem,1.6vw,1.4rem)/1.35 var(--font-display); margin-top:.3rem; color: var(--color-ink); }
+  .flagship .references { gap: .65rem; }
+  .flagship .btn { min-height: 44px; }
+  @media (max-width: 840px) {
+    .flagship { grid-template-columns: minmax(0,1fr); }
+    .flagship .project-meta { flex-flow: row wrap; gap: .4rem 1rem; }
+    .flagship .project-meta :global(figure) { margin-top: .5rem; }
+  }
+  @media (max-width: 620px) {
+    .flagship .btn { width: 100%; }
+    .flagship .references a:not(.btn) { flex: 1; justify-content: center; }
+  }
+</style>

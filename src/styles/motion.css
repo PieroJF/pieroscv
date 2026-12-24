@@ -7,11 +7,6 @@
   from { transform: translateY(13px); }
   to { transform: none; }
 }
-@keyframes trace { from { stroke-dashoffset: 44; } to { stroke-dashoffset: 0; } }
-@keyframes power-on {
-  from { opacity: .2; }
-  60% { opacity: 1; filter: drop-shadow(0 0 5px #32f1cc); }
-}
 @keyframes acknowledge {
   from { transform: scale(.55); }
   60% { transform: scale(1.12); }
@@ -28,18 +23,13 @@
   .hero-copy .pitch { animation: settle .54s var(--ease) .16s backwards; }
   .hero-links { animation: settle .57s var(--ease) .22s backwards; }
   .hero-links:focus-within { animation: none; }
-  .arm-drawing,.robot figcaption { animation: settle .6s var(--ease) backwards; }
-  .robot .pick-path { animation: trace 1.2s var(--ease); }
-  .arm-light { animation: power-on .68s ease .52s backwards; }
-  .robot[data-direction] .pick-path { animation: trace 1.9s linear 2; }
-  .robot[data-direction="return"] .pick-path { animation-direction: reverse; }
   .copy-email.done svg:last-child { animation: acknowledge .32s var(--ease); }
   .copy-result:not(:empty) { animation: settle .21s var(--ease); }
   .page-intro h1,.post h1 { animation: title-in .45s var(--ease) backwards; }
-  .hero-links a,.contact,.robot button,.social a,.btn,.filters button,.references a {
+  .hero-links a,.contact,.social a,.btn,.filters button,.references a {
     transition: background-color .18s, color .18s, border-color .18s, box-shadow .22s, transform .24s var(--ease);
   }
-  .btn:active,.contact:active,.profile-link:active,.robot button:active,.filters button:active { transform: scale(.975); }
+  .btn:active,.contact:active,.profile-link:active,.filters button:active { transform: scale(.975); }
   .preview img { transition: transform .52s var(--ease); }
   .expand { transition: transform .26s var(--ease), background-color .18s; }
   .case-art img { transition-duration: .55s; }
@@ -52,8 +42,8 @@
     }
   }
   @media (hover: hover) and (pointer: fine) {
-    .btn:hover,.contact:hover,.profile-link:hover,.robot button:hover { transform: translateY(-2px); }
-    .contact:hover,.btn:hover,.robot button:hover { box-shadow: 0 6px 14px #06374817; }
+    .btn:hover,.contact:hover,.profile-link:hover { transform: translateY(-2px); }
+    .contact:hover,.btn:hover { box-shadow: 0 6px 14px #06374817; }
     .preview:hover img { transform: scale(1.04); }
     .preview:hover .expand { transform: translate(-2px,-2px); }
     .profile-link svg:first-child { transition: transform .26s var(--ease), color .18s; }
@@ -62,9 +52,4 @@
     .footer-base a[href="#top"]:hover svg { transform: translateY(-3px); }
     .contact:hover svg { transform: rotate(-8deg); }
   }
-  @view-transition { navigation: auto; }
-  .mast { view-transition-name: masthead; }
-  ::view-transition-group(root),::view-transition-group(masthead) { animation-duration: .24s; }
-  ::view-transition-old(root) { animation-duration: .16s; }
-  ::view-transition-new(root) { animation-duration: .24s; }
 }

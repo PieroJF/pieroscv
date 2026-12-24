@@ -1,0 +1,154 @@
+---
+import Icon from './Icon.astro';
+import csv from '../assets/projects/atelier/arc-study.csv?raw';
+import resultsUrl from '../assets/projects/atelier/arc-study.csv?url';
+
+// Render only the four pooled measurements. The download also includes each seed.
+const [header, ...lines] = csv.trim().split(/\r?\n/);
+const fields = header.split(',');
+const results = lines.flatMap(line => {
+  const row = line.split(',');
+  if (row[fields.indexOf('seed')] !== 'pooled') return [];
+  const number = (field: string) => {
+    const value = row[fields.indexOf(field)];
+    if (!value || !Number.isFinite(Number(value))) throw new Error(`Invalid arc study field ${field}`);
+    return Number(value);
+  };
+  const angle = number('arc_degrees');
+  const halfAngle = angle * Math.PI / 360;
+  const x = 79 * Math.sin(halfAngle);
+  const y = 79 * Math.cos(halfAngle);
+  return [{
+    angle,
+    arc: `M ${-x} ${-y} A 79 79 0 0 1 ${x} ${-y}`,
+    sector: `M ${-x} ${-y} L 0 0 L ${x} ${-y}`,
+    sd: number('sd_fitted_diameter_um').toFixed(2),
+    fixed: number('sd_known_center_diameter_um').toFixed(2),
+    rms: number('mean_radial_rms_um').toFixed(2),
+  }];
+});
+const first = results[0];
+---
+<section id="arc-study" aria-labelledby="arc-title">
+  <div class="story">
+    <p class="kicker">Independent 2D experiment</p>
+    <h2 id="arc-title">How stable is a fitted diameter?</h2>
+    <p>A short arc can fit several circles with different centres. I generated 800 points per profile and added the same level of noise at four angles. Try changing the visible arc to see how much the fitted diameter varies across 6,000 trials.</p>
+    <p>The points stay close to the fitted circle at every angle. Yet the diameter varies over 40 times more at 30° than at 180°. When I supply the true centre, most of that difference disappears.</p>
+    <a class="more" href={resultsUrl} download="atelier-arc-study.csv"><Icon name="download" size={19}/>Download synthetic results (CSV)</a>
+  </div>
+
+  <div class="experiment">
+    <fieldset hidden>
+      <legend>Visible arc</legend>
+      <div class="options">
+        {results.map(({angle, sd, fixed, rms, arc, sector}, index) => (
+          <label>
+            <input type="radio" name="arc" value={angle} checked={index===0}
+              data-sd={sd} data-fixed={fixed} data-rms={rms} data-arc={arc} data-sector={sector} />
+            <span>{angle}°</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="readout">
+      <svg viewBox="-96 -96 192 192" aria-hidden="true" fill="none">
+        <circle r="79" stroke="#7996a9" stroke-width="1.4" stroke-dasharray="4 4" />
+        <path class="sector" d={first.sector} stroke="#b8d2e0" stroke-width="1.6" />
+        <path class="observed" d={first.arc} stroke="#59ecd0" stroke-linecap="round" stroke-width="7" />
+        <circle r="3.5" fill="white" />
+        <text y="42" fill="white" text-anchor="middle">{first.angle}°</text>
+      </svg>
+      <output aria-live="polite" aria-atomic="true">
+        <span>Diameter standard deviation</span>
+        <strong class="sd">{first.sd} µm</strong>
+        <span>With a known centre</span>
+        <b class="known-centre">{first.fixed} µm</b>
+        <span>Mean radial RMS residual</span>
+        <b class="rms">{first.rms} µm</b>
+      </output>
+    </div>
+    <p class="note">Schematic arc. Noise standard deviation of 5 µm per axis.</p>
+  </div>
+
+  <details>
+    <summary>All results and how I ran the study</summary>
+    <div class="method">
+      <table>
+        <caption>Diameter standard deviation by arc</caption>
+        <thead><tr><th scope="col">Arc</th><th scope="col">Fitted centre</th><th scope="col">Known centre</th></tr></thead>
+        <tbody>
+          {results.map(({angle,sd,fixed})=>(
+            <tr><th scope="row">{angle}°</th><td>{sd} µm</td><td>{fixed} µm</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <div>
+        <p>I used a synthetic 152.4 mm circle and evenly spaced angles. Each trial added independent Gaussian noise to both coordinates. I reused the same noise draws across angles and pooled three seeds of 2,000 trials each.</p>
+        <p>The residual measures scatter within one fit. Diameter standard deviation measures variation between fits. The original 60° demo gives 8.23 µm with the first seed and 8.33 µm across all three. This experiment isolates fit noise and cannot establish the accuracy of the machine.</p>
+      </div>
+    </div>
+  </details>
+</section>
+<script>
+  const study = document.querySelector<HTMLElement>('#arc-study')!;
+  const controls = study.querySelector('fieldset')!;
+  function updateArc() {
+    const selected = controls.querySelector<HTMLInputElement>('input:checked')!;
+    const { sd, fixed, rms, arc, sector } = selected.dataset;
+    study.querySelector('.observed')!.setAttribute('d', arc!);
+    study.querySelector('.sector')!.setAttribute('d', sector!);
+    study.querySelector('text')!.textContent = selected.value + '°';
+    study.querySelector('.sd')!.textContent = sd + ' µm';
+    study.querySelector('.known-centre')!.textContent = fixed + ' µm';
+    study.querySelector('.rms')!.textContent = rms + ' µm';
+  }
+  controls.hidden = false;
+  controls.addEventListener('change', updateArc);
+  updateArc();
+</script>
+<style>
+  section { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem clamp(2rem,5vw,5rem); align-items: center; border-block: 1px solid var(--color-hairline); padding-block: clamp(3rem,5vw,4.5rem); scroll-margin-top: 1rem; }
+  h2 { margin-top: .6rem; }
+  p:not(.kicker,.note) { color: var(--color-muted); margin-top: .9rem; max-width: 64ch; line-height: 1.65; text-wrap: pretty; }
+  .more { margin-top: 1rem; }
+  .experiment { padding: clamp(1rem, 2.6vw, 2rem); color: #fff; background: var(--color-ink); border-radius: 14px; }
+  legend { font-size: .94rem; font-weight: 600; }
+  .options { display: flex; gap: .4rem; margin-top: .6rem; }
+  label { flex: 1; position: relative; cursor: pointer; }
+  input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+  label span { display: grid; place-items: center; min-height: 44px; border: 1px solid #7897aa; border-radius: 8px; font-weight: 600; }
+  input:checked + span { color: var(--color-ink); background: #59ecd0; border-color: transparent; }
+  input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+  label:hover span { border-color: white; }
+  .readout { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 1rem; margin-block: 1.4rem; }
+  svg { width: 100%; }
+  text { font: 600 24px var(--font-display); }
+  output { display: grid; font-size: .9rem; color: #c8dbe5; font-variant-numeric: tabular-nums; }
+  strong { color: #59ecd0; font: 650 clamp(1.8rem,3vw,2.4rem)/1.25 var(--font-display); letter-spacing: -.035em; }
+  output span:not(:first-child) { margin-top: .75rem; }
+  b { font-size: 1.2rem; color: white; }
+  .note { font-size: .88rem; color: #c8dbe5; }
+  details { grid-column: 1 / -1; }
+  summary { padding-block: .75rem; cursor: pointer; font-weight: 600; color: var(--color-accent); }
+  summary:focus-visible { outline: 3px solid #1677ce; outline-offset: 3px; }
+  .method { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 1rem clamp(2rem,5vw,5rem); }
+  table { text-align: right; font-variant-numeric: tabular-nums; }
+  th,td { padding: .65rem 0; border-bottom: 1px solid var(--color-hairline); }
+  caption,th:first-child { text-align: left; }
+  caption { padding-top: .9rem; font-weight: 600; }
+  @media (max-width: 840px) {
+    section,.method { grid-template-columns: 1fr; }
+    .readout svg { max-width: 220px; justify-self: center; }
+  }
+  @media (max-width: 480px) {
+    .readout { grid-template-columns: 1fr; gap: .6rem; margin-top: .8rem; }
+    .readout svg { max-width: 156px; }
+    output { grid-template-columns: 1fr auto; align-items: center; gap: .7rem; }
+    output span:not(:first-child) { margin-top: 0; }
+    strong,b { text-align: right; }
+    strong { font-size: 1.55rem; }
+    table,.more { font-size: .86rem; }
+    th:not(:first-child) { padding-left: .4rem; }
+  }
+</style>

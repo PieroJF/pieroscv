@@ -1,12 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import Robot from '../components/Robot.astro';
+import AtelierSpotlight from '../components/AtelierSpotlight.astro';
 import Featured from '../components/Featured.astro';
 import Icon from '../components/Icon.astro';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import PostList from '../components/PostList.astro';
-import { projects } from '../data/projects';
+import { atelier, atelierPath, projects } from '../data/projects';
 import { profile, experience } from '../data/profile';
 
 const current = experience[0];
@@ -22,7 +22,7 @@ const person = {
   alumniOf: ['University of Birmingham', 'Tecnológico de Monterrey'],
 };
 ---
-<Base title="Piero Flores | AI, Automation & Robotics" description="Head of AI & Automation at Elevate AI. Based in Birmingham, UK. Explore my work in applied AI, industrial robotics and software, with demos, code and engineering notes.">
+<Base title="Piero Flores | AI, Automation & Robotics" description="Explore Atelier, my laser metrology project, and my work in industrial robotics, AI and automation. Based in Birmingham, UK.">
   <script type="application/ld+json" set:html={JSON.stringify(person)} slot="head" />
   <div class="intro">
     <section class="hero wrap" aria-labelledby="name">
@@ -30,22 +30,22 @@ const person = {
         <p class="location"><Icon name="pin" size={17} />{profile.city}</p>
         <h1 id="name">Piero Flores</h1>
         <p class="role">{current.title} at {current.company}</p>
-        <p class="pitch">I’m a mechatronics engineer with an MSc in Robotics. I’ve programmed assembly robots and built AI tools for purchase orders and hotel bookings.</p>
+        <p class="pitch">I’m a mechatronics engineer with an MSc in Robotics. In Atelier, I used simulated laser scans to find a blind spot inside a steel cylinder.</p>
         <div class="hero-links">
           <div class="actions">
-            <a class="btn" href="/projects/">Explore projects <Icon name="arrow"/></a>
+            <a class="btn" href={atelierPath}>Explore Atelier <Icon name="arrow"/></a>
             <a class="btn secondary" href="/cv/"><Icon name="document"/>View CV</a>
           </div>
           <ProfileLinks />
         </div>
       </div>
-      <Robot />
+      <AtelierSpotlight />
     </section>
   </div>
   <section class="wrap block-section" aria-labelledby="featured">
     <SectionHeading id="featured" title="Featured work" href="/projects/" label="All projects" />
     <div class="featured-grid">
-      {projects.filter(p=>p.featured).sort((a,b)=>Number(!!b.image)-Number(!!a.image)).map(p=><Featured project={p} />)}
+      {projects.filter(p=>p.featured && p !== atelier).sort((a,b)=>Number(!!b.image)-Number(!!a.image)).map(p=><Featured project={p} />)}
     </div>
   </section>
   <section class="wrap block-section" aria-labelledby="notes">

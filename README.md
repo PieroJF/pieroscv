@@ -6,7 +6,7 @@ Live at [pieroscv.com](https://pieroscv.com).
 
 ## Stack
 
-- [Astro](https://astro.build) — static pages with client-side project filters and a pick-and-place demo
+- [Astro](https://astro.build) — static pages with client-side project filters and an interactive 3D viewer for Atelier
 - [Tailwind CSS v4](https://tailwindcss.com) with shared design tokens and locally hosted variable fonts
 - Blog as a Markdown and MDX content collection (`src/content/blog/`)
 - Hosted on Cloudflare Workers (static assets), deployed via git-connected Workers Builds
