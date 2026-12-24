@@ -48,7 +48,7 @@ export const education = [
     title: 'MSc in Robotics', company: 'University of Birmingham', location: 'UK',
     period: 'Sep 2025 – Sep 2026',
     work: 'For my individual thesis I designed a laser inspection system for steel cylinders and wrote its Python measurement pipeline. My team projects included physical robot manipulation and terrain mapping in Webots.',
-    link: ['Optical metrology thesis', '/projects/#atelier-metrology'],
+    link: ['Atelier · Optical metrology thesis', '/projects/atelier-metrology/'],
   },
   {
     title: 'BSc in Mechatronics Engineering', company: 'Tecnológico de Monterrey', location: 'Mexico',

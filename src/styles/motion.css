@@ -62,9 +62,4 @@
     .footer-base a[href="#top"]:hover svg { transform: translateY(-3px); }
     .contact:hover svg { transform: rotate(-8deg); }
   }
-  @view-transition { navigation: auto; }
-  .mast { view-transition-name: masthead; }
-  ::view-transition-group(root),::view-transition-group(masthead) { animation-duration: .24s; }
-  ::view-transition-old(root) { animation-duration: .16s; }
-  ::view-transition-new(root) { animation-duration: .24s; }
 }

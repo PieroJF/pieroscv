@@ -11,10 +11,9 @@ import cutaway from '../../assets/projects/atelier/cutaway.webp';
 import cloud from '../../assets/projects/atelier/cloudcompare-sweep.png';
 import solidworks from '../../assets/projects/atelier/solidworks-assembly.png';
 import rviz from '../../assets/projects/atelier/rviz-replay.png';
-import { projects } from '../../data/projects';
+import { atelier as project } from '../../data/projects';
 import { profile } from '../../data/profile';
 
-const project = projects.find(p => p.slug === 'atelier-metrology')!;
 const repo = `${profile.github}/${project.repo}`;
 const description = 'Rotate a synthetic point cloud and compare it with the reference mesh. See how I tested a virtual laser inspection system for steel cylinders.';
 const social = await getImage({ src: cutaway, width: 1200, format: 'png' });
@@ -51,7 +50,7 @@ const screenshots = [
   },
 ];
 const figureLabels = ['SIM1 · Reconstructing a section', 'Figure 2 · Laser triangulation', 'Figure 4 · From profile to residuals', 'Figure 10 · Mesh resolution'];
-const figures = [project.image!, ...project.gallery!];
+const figures = [project.image, ...project.gallery];
 const enlarged = await Promise.all([...screenshots, ...figures].map(({src}) =>
   getImage({src, width: Math.min(src.width, 1800), format: 'webp', quality: 95})
 ));
@@ -234,10 +233,6 @@ const enlarged = await Promise.all([...screenshots, ...figures].map(({src}) =>
     band.hidden = false;
   </script>
 </Base>
-<style is:global>
-  /* Do not delay the first canvas paint for a cross-document screenshot. */
-  @view-transition { navigation: none; }
-</style>
 <style>
   .atelier { --gap: clamp(2rem, 5vw, 4.5rem); padding-bottom: var(--gap); }
   .project-nav, .links, .sections { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.5rem; }

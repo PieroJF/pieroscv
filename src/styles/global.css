@@ -114,21 +114,19 @@ svg { flex-shrink: 0; }
 .featured { position: relative; }
 .case-art { border-radius: 14px; aspect-ratio: 2.36; overflow: hidden; background: var(--wash); }
 .case-art img { width: 100%; height: 100%; object-fit: cover; }
-.case-art:is(.robodk-fiab,.atelier-metrology) { background: #fff; border: 1px solid var(--color-hairline); }
+.case-art.robodk-fiab { background: #fff; border: 1px solid var(--color-hairline); }
 .case-art.robodk-fiab img { object-position: center 76%; }
-.case-art.atelier-metrology img { object-fit: contain; }
 .case-art.moose-navigation img { object-position: center 26%; }
 @media (min-width: 721px) {
-  .featured[data-project="fred-factory"] { grid-column: 1 / -1; }
-  .featured .case-art.fred-factory { float: left; width: calc(50% - 1.1rem); margin-right: 2.2rem; }
-  .featured[data-project="fred-factory"] .kicker { margin-top: 0; }
-  .featured[data-project="fred-factory"] p { margin-left: calc(50% + 1.1rem); }
+  .arm-demo { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 2.2rem; }
 }
+.arm-demo .robot { max-width: 28rem; justify-self: center; }
+.arm-demo .pitch { margin-bottom: 1rem; }
 .fred-factory img { object-position: center 43%; }
 .qarm-fruit-sorting { background: #e7eff6; }
 .qarm-fruit-sorting img { object-position: center 45%; }
 .kicker,.company { color: var(--color-accent); font-size: .94rem; font-weight: 600; }
-.featured:not(:has(.case-art)) { border-top: 1px solid var(--color-hairline); }
+.featured-grid > .featured:not(:has(.case-art)) { border-top: 1px solid var(--color-hairline); }
 .case-link .kicker { margin: 1.15rem 0 .45rem; }
 .case-link h3 { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .case-link { display: block; border-radius: 14px 14px 4px 4px; }

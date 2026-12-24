@@ -4,9 +4,19 @@ test('home loads with hero and featured projects', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Piero Flores' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Featured work/ })).toBeVisible();
-  await expect(page.getByRole('article')).toHaveCount(7);
-  expect(await page.locator('.featured').evaluateAll(cards => cards.slice(0, 5).map(card => card.getAttribute('data-project'))))
-    .toEqual(['qarm-fruit-sorting', 'robodk-fiab', 'atelier-metrology', 'moose-navigation', 'fred-factory']);
+  const projects = [
+    'atelier-metrology', 'qarm-fruit-sorting', 'robodk-fiab', 'moose-navigation',
+    'fred-factory', 'purchase-orders', 'hotel-ai-chatbot',
+  ];
+  await expect(page.getByRole('article')).toHaveCount(projects.length);
+  const cards = page.locator('article.featured');
+  await expect(cards).toHaveCount(projects.length);
+  for (const [index, slug] of projects.entries()) {
+    const card = cards.nth(index);
+    await expect(card).toHaveAttribute('data-project', slug);
+    const href = index === 0 ? '/projects/atelier-metrology/' : `/projects/#${slug}`;
+    await expect(card.getByRole('link')).toHaveAttribute('href', href);
+  }
 });
 
 test('nav reaches every page', async ({ page }) => {
