@@ -2,39 +2,145 @@
 import Base from '../layouts/Base.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import Icon from '../components/Icon.astro';
-import { profile, experience, education, skills } from '../data/profile';
+import { profile, overview, experience, selectedProjects, skills, education, qualifications } from '../data/profile';
+import { projectHref } from '../lib/project-routes';
+const [specialism, ...fields] = overview.headline.split(' | ');
 ---
-<Base title="CV | Piero Flores" description="Piero Flores, Head of AI & Automation at Elevate AI. Experience, qualifications and a downloadable two-page CV.">
+<Base title="CV | Piero Flores" description="Piero Flores, mechatronics and robotics engineer. Explore my work in industrial automation and applied AI, or download my two-page CV.">
   <div class="wrap resume">
     <div class="page-intro">
       <div>
         <h1>Curriculum Vitae</h1>
-        <p>{profile.name} · {profile.city}</p>
+        <p class="name">{profile.name}</p>
+        <p class="headline">{specialism}<span class="divider"> | </span><span class="fields">{fields.join(' | ')}</span></p>
       </div>
       <a class="btn" href={profile.pdf} download><Icon name="download"/>Download PDF</a>
     </div>
-    {([['Experience',experience], ['Education',education]] as const).map(([title,entries])=>(
-      <section aria-labelledby={title.toLowerCase()}>
-        <SectionHeading id={title.toLowerCase()} title={title}/>
-        {entries.map(entry=><div class="resume-row">
-          <div class="job-meta"><span>{entry.period}</span><span>{entry.location}</span></div>
-          <div>
-            <h3>{entry.title}</h3>
-            <div class="company">{entry.company}</div>
-            <p>{entry.work}</p>
-            {entry.link && <a href={entry.link[1]} class="more">{entry.link[0]} <Icon name="arrow" size={16}/></a>}
+
+    <section aria-labelledby="profile">
+      <SectionHeading id="profile" title="Professional profile" />
+      <div class="resume-row">
+        <div class="job-meta">
+          <span>{overview.location}</span>
+          <span>{overview.mobility}</span>
+          <span>{overview.workStatus}</span>
+          <a class="text-link" href={'mailto:' + profile.email}>{profile.email}</a>
+          <div class="profiles">
+            <a href="/projects/">Portfolio</a>
+            <a href={profile.github} rel="me">GitHub</a>
+            <a href={profile.linkedin} rel="me">LinkedIn</a>
           </div>
-        </div>)}
-      </section>
-    ))}
+        </div>
+        <div class="summary">
+          {overview.summary.map(paragraph => <p>{paragraph}</p>)}
+          <p><strong>Target roles</strong><br/>{overview.targetRoles}</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience-section" aria-labelledby="experience">
+      <SectionHeading id="experience" title="Professional experience" />
+      {experience.map(role => (
+        <div class="resume-row">
+          <div class="job-meta"><span>{role.period}</span><span>{role.location}</span></div>
+          <div>
+            <h3>{role.title}</h3>
+            <div class="company">{role.company}</div>
+            <ul>
+              {role.highlights.map(point => (
+                <li>{typeof point === 'string' ? point : (
+                  <>{point.before}<a class="text-link" href={projectHref(point.project)}>{point.label}</a>{point.after}</>
+                )}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <section id="projects-section" aria-labelledby="projects">
+      <SectionHeading id="projects" title="Selected engineering projects" />
+      {selectedProjects.map(project => (
+        <div class="resume-row">
+          <div class="job-meta"><span>{project.period}</span><span>{project.context}</span></div>
+          <div>
+            <h3>
+              <a class="project-title" href={projectHref(project.slug)}>
+                {project.title}<Icon name="arrow" size={22}/>
+              </a>
+            </h3>
+            <p>{project.summary}</p>
+          </div>
+        </div>
+      ))}
+    </section>
+
     <section aria-labelledby="skills">
       <SectionHeading id="skills" title="Technical skills" />
-      <dl>{skills.map(([name,detail])=><div class="resume-row"><dt>{name}</dt><dd>{detail}</dd></div>)}</dl>
+      <dl>{skills.map(([name, detail]) => <div class="resume-row"><dt>{name}</dt><dd>{detail}</dd></div>)}</dl>
     </section>
+
+    <section aria-labelledby="education">
+      <SectionHeading id="education" title="Education" />
+      {education.map(degree => (
+        <div class="resume-row">
+          <div class="job-meta">{degree.period}</div>
+          <div>
+            <h3>{degree.title}</h3>
+            <div class="company">{degree.university}</div>
+          </div>
+        </div>
+      ))}
+    </section>
+
     <section aria-labelledby="languages">
-      <SectionHeading id="languages" title="Languages & mobility" />
-      <p>Spanish (native), English (advanced, IELTS Academic 7.5) and German (basic).</p>
-      <p>I’m based in Birmingham and have the right to work in the UK.</p>
+      <SectionHeading id="languages" title="Certifications and languages" />
+      <dl>{qualifications.map(([name, detail]) => <div class="resume-row"><dt>{name}</dt><dd>{detail}</dd></div>)}</dl>
     </section>
   </div>
 </Base>
+
+<style>
+  .resume .name {
+    margin-top: 1rem;
+    color: var(--color-ink);
+    font: 650 clamp(1.35rem, 2.4vw, 1.75rem)/1.2 var(--font-display);
+    letter-spacing: -.035em;
+  }
+  .resume .headline { color: var(--color-accent); margin-top: .4rem; font-weight: 550; }
+  .job-meta { line-height: 1.55; }
+  .job-meta span { text-wrap: balance; }
+  .job-meta a, .project-title, .text-link { color: var(--color-accent); font-weight: 600; }
+  .text-link, .profiles a { text-decoration: underline; text-underline-offset: .18em; }
+  .profiles { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+  .profiles a { display: inline-flex; align-items: center; min-height: 44px; }
+  .summary p:first-child, .resume-row a { margin-top: 0; }
+  .summary strong { color: var(--color-ink); }
+  ul { margin: .9rem 0 0; padding-left: 1.15rem; list-style: disc; }
+  li { color: #334e61; line-height: 1.65; max-width: 72ch; text-wrap: pretty; }
+  li::marker { color: var(--color-accent); }
+  li + li { margin-top: .55rem; }
+  .project-title {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    min-height: 44px;
+    text-wrap: balance;
+    font-weight: inherit;
+  }
+  .project-title:hover, .project-title:focus-visible { text-decoration: underline; text-underline-offset: .18em; }
+  a:not(.btn):hover { color: var(--color-ink); }
+  @media (max-width: 720px) {
+    .resume .page-intro { gap: 1.3rem; }
+    .resume h1 { font-size: clamp(2.2rem, 10.6vw, 2.6rem); }
+    .resume .headline { font-size: 1rem; line-height: 1.5; }
+    .divider { display: none; }
+    .fields { display: block; }
+    .job-meta { gap: .25rem 1rem; }
+    .job-meta .text-link, .profiles { width: 100%; }
+    .job-meta .text-link { padding-block: .6rem; }
+    .resume .resume-row { gap: .7rem; padding-block: 1.35rem; }
+    .resume section + section { margin-top: 2rem; }
+    .project-title { width: 100%; justify-content: space-between; }
+  }
+</style>

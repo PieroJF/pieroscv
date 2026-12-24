@@ -64,7 +64,7 @@ test('job title, featured links and CV agree', async ({ page }) => {
   }
   await expect(page.getByRole('heading',{name:job})).toBeVisible();
   await expect(page.getByRole('heading',{name:'AI Automation Engineer'})).toBeVisible();
-  await expect(page.getByText('Nov 2025 – Sep 2026')).toBeVisible();
+  await expect(page.getByText('November 2025 to September 2026')).toBeVisible();
 });
 
 test('filters persist across reload, clear empty results and reveal linked work', async ({page})=>{
