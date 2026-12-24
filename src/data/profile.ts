@@ -1,3 +1,5 @@
+import { projectHref } from '../lib/project-routes';
+
 export const profile = {
   name: 'Piero Jesus Flores Lopez',
   city: 'Birmingham, UK',
@@ -17,13 +19,13 @@ export const experience = [
     title: 'AI Automation Engineer', company: 'Elevate AI', location: 'Solihull, UK',
     period: 'Sep 2026 – Oct 2026',
     work: 'I rebuilt an n8n workflow as a TypeScript service that matches incoming purchase orders to jobs. We ran it alongside the manual process in production, so staff could compare decisions before approving changes. I shipped 12 releases in two weeks, with around 1,000 Vitest and Playwright tests.',
-    link: ['Order matching', '/projects/#purchase-orders'],
+    link: ['Order matching', projectHref('purchase-orders')],
   },
   {
     title: 'Full-Stack Software Engineer', company: 'Bora Hotel Iquitos', location: 'Iquitos, Peru (remote)',
     period: 'Nov 2025 – Sep 2026',
     work: 'As the sole engineer, I replaced paper and spreadsheets with one system for reservations, payments and shift handovers. I connected card payments to bank reconciliation and deployed an AI assistant that checks availability and looks up procedures in Spanish.',
-    link: ['Hotel operations', '/projects/#bora-pms'],
+    link: ['Hotel operations', projectHref('bora-pms')],
   },
   {
     title: 'Automation Engineer', company: 'Argos Energy Services', location: 'Mexico',
@@ -48,13 +50,13 @@ export const education = [
     title: 'MSc in Robotics', company: 'University of Birmingham', location: 'UK',
     period: 'Sep 2025 – Sep 2026',
     work: 'For my individual thesis I designed a laser inspection system for steel cylinders and wrote its Python measurement pipeline. My team projects included physical robot manipulation and terrain mapping in Webots.',
-    link: ['Atelier · Optical metrology thesis', '/projects/atelier-metrology/'],
+    link: ['Atelier · Optical metrology thesis', projectHref('atelier-metrology')],
   },
   {
     title: 'BSc in Mechatronics Engineering', company: 'Tecnológico de Monterrey', location: 'Mexico',
     period: 'Aug 2019 – Jun 2024',
     work: 'I studied abroad at Hochschule Offenburg, Universitat de Barcelona and Università di Genova. For the FrED initiative with MIT, I integrated an xArm 6 into a working assembly station.',
-    link: ['FrED Factory', '/projects/#fred-factory'],
+    link: ['FrED Factory', projectHref('fred-factory')],
   },
 ];
 

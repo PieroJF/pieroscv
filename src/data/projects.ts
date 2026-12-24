@@ -1,3 +1,4 @@
+import { projectHref } from '../lib/project-routes';
 import type { ImageMetadata } from 'astro';
 import trajectory from '../assets/projects/qarm/trajectory-3d.png';
 import qarm from '../assets/projects/qarm/banana.jpg';
@@ -39,7 +40,7 @@ export type Project = {
   featured?: boolean;
 };
 
-export const atelierPath = '/projects/atelier-metrology/';
+export const atelierPath = projectHref('atelier-metrology');
 export const atelier = {
   slug: 'atelier-metrology', title: 'Atelier',
   category: 'Robotics', period: '2026', context: 'MSc Robotics, University of Birmingham', featured: true,
@@ -95,7 +96,6 @@ export const projects: Project[] = [
     detail: 'I registered scans and mapped slope and roughness onto a 200 × 200 elevation grid. The team processed over 4,735 scans and 800,000 points in Webots. I co-wrote the six-state extended Kalman filter. A teammate built the slope-aware A* planner.',
     stack: ['C', 'LiDAR', 'ICP', 'EKF', 'Webots'],
     repo: 'Autonomous-Navigation-and-3D-Mapping-for-Grass-Cutting-Robots-on-Inclined-Terrains',
-    links: [['Explore the 3D map', '/projects/clearpath-moose/']],
     image: { src: hillside, alt: 'The eight-wheeled Clearpath Moose on a slope in our Webots simulation.' },
     gallery: [
       { src: trees, alt: 'The simulated Moose approaches trees on uneven terrain.' },

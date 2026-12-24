@@ -13,7 +13,7 @@ const large = await Promise.all(images.map(async ({ src }) =>
 ));
 ---
 <figure class="gallery">
-  <a class="preview" href={large[0]} aria-label={`Enlarge image of ${project.title}`}>
+  <a class="preview" href={large[0]} aria-label={(images.length > 1 ? images.length + ' images · ' : '') + 'Enlarge image of ' + project.title}>
     {cover.src.format === 'svg' ?
       <img src={cover.src.src} alt={cover.alt} width={cover.src.width} height={cover.src.height} loading="lazy" /> :
       <Image src={cover.src} alt={cover.alt} widths={[360, 720, 1080]} sizes="(max-width: 720px) 90vw, 330px" />}

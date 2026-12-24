@@ -14,7 +14,7 @@ test('home loads with hero and featured projects', async ({ page }) => {
   for (const [index, slug] of projects.entries()) {
     const card = cards.nth(index);
     await expect(card).toHaveAttribute('data-project', slug);
-    const href = index === 0 ? '/projects/atelier-metrology/' : `/projects/#${slug}`;
+    const href = slug === 'moose-navigation' ? '/projects/clearpath-moose/' : '/projects/' + slug + '/';
     await expect(card.getByRole('link')).toHaveAttribute('href', href);
   }
 });

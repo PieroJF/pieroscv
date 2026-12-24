@@ -43,19 +43,25 @@ test('job title, featured links and CV agree', async ({ page }) => {
   await expect(page.getByText(job + ' at Elevate AI')).toBeVisible();
   const person = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(person.jobTitle).toBe(job);
-  const links = page.locator('article a');
+  const featured = ['atelier-metrology', 'qarm-fruit-sorting', 'robodk-fiab', 'clearpath-moose',
+    'fred-factory', 'purchase-orders', 'hotel-ai-chatbot'];
+  const links = page.locator('article.featured a');
   await expect(links).toHaveCount(7);
-  for (const [index, link] of (await links.all()).entries()) {
+  await expect(page.locator('.spotlight a.open')).toHaveAttribute('href', atelier);
+  await expect(page.locator('a.case-link')).toHaveCount(6);
+  for (const [index, slug] of featured.entries()) {
+    const link = links.nth(index);
+    const url = '/projects/' + slug + '/';
+    await expect(link).toHaveAttribute('href', url);
     await link.click();
-    if (index === 0) {
-      await expect(page).toHaveURL(atelier);
-      await expect(page.getByRole('heading', { level: 1, name: 'Atelier', exact: true })).toBeInViewport();
-    } else {
-      await expect(page.locator('article:target h2')).toBeInViewport();
-    }
+    await expect(page).toHaveURL(url);
+    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
     await page.goBack();
   }
   await page.goto('/cv/');
+  for (const id of ['purchase-orders', 'bora-pms', 'atelier-metrology', 'fred-factory']) {
+    await expect(page.locator('.resume a[href="/projects/' + id + '/"]')).toHaveCount(1);
+  }
   await expect(page.getByRole('heading',{name:job})).toBeVisible();
   await expect(page.getByRole('heading',{name:'AI Automation Engineer'})).toBeVisible();
   await expect(page.getByText('Nov 2025 – Sep 2026')).toBeVisible();

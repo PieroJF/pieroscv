@@ -48,7 +48,7 @@ test('thesis figures identify their source and simulation, and work without medi
   await expect(project.locator('[data-caption]').nth(2)).toHaveAttribute('data-caption', /Figure 10.*simulation mesh/);
   await page.goto('/');
   for (const slug of ['purchase-orders', 'hotel-ai-chatbot']) {
-    const item = page.locator('.case-link[href$="#' + slug + '"]');
+    const item = page.locator('.case-link[href="/projects/' + slug + '/"]');
     await expect(item).toBeVisible();
     await expect(item.locator('.case-art, img')).toHaveCount(0);
   }
@@ -98,4 +98,19 @@ test('copy email gives feedback without opening a mail app', async ({ page }) =>
   await page.getByRole('button', { name:'Copy email address' }).click();
   await expect(page.locator('.copy-result')).toHaveText('Email copied');
   expect(await page.locator('body').getAttribute('data-copied')).toEqual(await page.locator('.email').innerText());
+});
+
+test('the title opens a page while the thumbnail opens the gallery', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/projects/');
+  const card = page.locator('#qarm-fruit-sorting');
+  await expect(page.locator('article.project h2 a[data-case]')).toHaveCount(19);
+  const zoom = card.getByRole('link', { name: /4 images/ });
+  expect((await card.locator('h2').boundingBox())!.y).toBeLessThan((await zoom.boundingBox())!.y);
+  await zoom.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(zoom).toBeFocused();
+  await card.getByRole('link', { name: 'Fruit sorting with a Quanser QArm', exact: true }).press('Enter');
+  await expect(page).toHaveURL('/projects/qarm-fruit-sorting/');
 });

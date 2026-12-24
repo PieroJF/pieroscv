@@ -33,7 +33,7 @@ import { projects, topics } from '../data/projects';
   const reset = document.querySelector<HTMLButtonElement>('.reset')!;
   const count = document.querySelector<HTMLElement>('.count')!;
   const items = [...document.querySelectorAll<HTMLElement>('.project')].map(el => ({
-    el, text: el.textContent!.replace(/\s+/g, ' ').toLowerCase()
+    el, text: [el.textContent, el.dataset.search].join(' ').replace(/\s+/g, ' ').toLowerCase()
   }));
   let topic = 'All';
   function apply() {

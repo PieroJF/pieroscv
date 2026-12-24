@@ -1,20 +1,32 @@
 ---
-import { atelier, atelierPath, type Project } from '../data/projects';
+import { projectHref } from '../lib/project-routes';
+import { stories } from '../data/stories';
+import { atelier, type Project } from '../data/projects';
 import Icon from './Icon.astro';
 import { profile } from '../data/profile';
 import ProjectGallery from './ProjectGallery.astro';
 interface Props { project: Project }
 const { project: p } = Astro.props;
+const href = projectHref(p.slug);
+const action = p.slug === 'moose-navigation' ? 'Explore the 3D map' : 'View project';
 ---
-<article class:list={['project', { flagship: p === atelier }]} id={p.slug} tabindex="-1" data-category={p.category}>
-  {p === atelier && (
+<article class:list={['project', { flagship: p === atelier }]} id={p.slug} tabindex="-1" data-category={p.category}
+  data-search={p === atelier ? '' : p.summary + ' ' + p.detail}>
+  {p === atelier ? (
     <header class="flagship-heading">
       <div>
         <span class="kicker">Flagship project</span>
-        <h2>{p.title}</h2>
+        <h2><a data-case href={href}>{p.title}</a></h2>
         <p class="subject">Laser metrology for steel cylinders</p>
       </div>
-      <a href={atelierPath} class="btn">Explore Atelier <Icon name="arrow" size={18}/></a>
+      <a data-case href={href} class="btn">Explore Atelier <Icon name="arrow" size={18}/></a>
+    </header>
+  ) : (
+    <header class="project-intro">
+      <h2><a data-case href={href}>{p.title}</a></h2>
+      <p>{stories[p.slug].teaser}</p>
+      <a class="more primary-case" data-case href={href}
+        aria-label={action === 'View project' ? action + ' · ' + p.title : action}>{action}<Icon name="arrow"/></a>
     </header>
   )}
   <div class="project-meta">
@@ -24,9 +36,7 @@ const { project: p } = Astro.props;
     {p.image && <ProjectGallery project={p} cover={p.image} />}
   </div>
   <div class="project-main">
-    {p !== atelier && <h2>{p.title}</h2>}
-    <p>{p.summary}</p>
-    <p>{p.detail}</p>
+    {p === atelier && <><p>{p.summary}</p><p>{p.detail}</p></>}
     <ul class="stack">{p.stack.map(s=><li>{s}</li>)}</ul>
     {(p.repo || p.links) && <div class="references">
       {p.links?.map(([title,url])=><a class="more" href={url}>{url.startsWith('https://github.com/') && <Icon name="github" size={20}/>}{title}<Icon name={url.startsWith('https:')?'upRight':'arrow'} size={16}/></a>)}
