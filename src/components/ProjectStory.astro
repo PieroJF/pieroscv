@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectGallery from './ProjectGallery.astro';
+import ImageViewer from './ImageViewer.astro';
+import ProjectEvidence from './ProjectEvidence.astro';
+import Icon from './Icon.astro';
+import { projects, type Project } from '../data/projects';
+import { stories } from '../data/stories';
+import { profile } from '../data/profile';
+import { indexHref, projectHref } from '../lib/project-routes';
+
+interface Props { project: Project }
+const { project: p } = Astro.props;
+const s = stories[p.slug];
+const next = projects.find(q => q.slug === s.related)!;
+const links = (p.links ?? []).filter(([, url]) => !url.startsWith('#') && url !== projectHref(p.slug));
+const stage = p.slug === 'robodk-fiab' && p.gallery?.[0];
+const map = p.slug === 'lattice-planning' && p.image;
+---
+<Base title={p.title+' | Piero Flores'} description={s.teaser} ogType="article" ogImage={p.image?.src.src}>
+  <article class="wrap story">
+    <a class="more back" data-return href={indexHref(p.slug)}>
+      <Icon name="arrow"/>Back to projects
+    </a>
+    <div class="pair">
+      <header>
+        <p class="kicker">{p.context}, {p.period}</p>
+        <h1>{p.title}</h1>
+        <p class="lead"><span class="question">{s.lead}</span><span class="outcome">{s.teaser}</span></p>
+      </header>
+      <div class="demo">
+        <slot>
+          <ProjectEvidence id={p.slug}>
+            <Fragment slot="setup">
+              {p.image && !map && <div class="visual">
+                <ProjectGallery project={p} cover={p.image}/>
+                <p>{p.image.alt}</p>
+              </div>}
+            </Fragment>
+            <Fragment slot="stage">
+              {stage && <div class="visual">
+                <ProjectGallery project={{ ...p, animation: undefined, gallery: [] }} cover={stage}/>
+                <p>{stage.alt}</p>
+              </div>}
+            </Fragment>
+          </ProjectEvidence>
+        </slot>
+      </div>
+      <div class="method">
+        <h2>My part</h2>
+        <p>{s.work}</p>
+        <p class="limit">{s.limit}</p>
+        {map && <div class="visual">
+          <ProjectGallery project={p} cover={map}/>
+          <p>{map.alt}</p>
+        </div>}
+        <details>
+          <summary>Technical details</summary>
+          <p>{p.detail}</p>
+          <ul class="stack">{p.stack.map(t => <li>{t}</li>)}</ul>
+        </details>
+      </div>
+    </div>
+    {(links.length > 0 || p.repo) && <nav class="sources" aria-label="Project sources">
+      {links.map(([name, url]) => <a class="more" href={url}>{name}<Icon name={url.startsWith('/') ? 'document' : 'upRight'}/></a>)}
+      {p.repo && <a class="more code" href={profile.github+'/'+p.repo}><Icon name="github"/>View code on GitHub</a>}
+    </nav>}
+    <nav class="next" aria-label="Continue exploring">
+      <a data-related class="more" href={projectHref(next.slug)}>{next.title}<Icon name="arrow"/></a>
+      <a class="more" href="/cv/">View CV</a>
+      <a class="more" href={'mailto:'+profile.email}>Email Piero</a>
+    </nav>
+  </article>
+  {p.image && <ImageViewer/>}
+</Base>
+<style>
+  .story { padding-top: .75rem; overflow-wrap: anywhere; }
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    column-gap: clamp(2rem, 5vw, 5rem);
+    padding-block: clamp(1.25rem, 2.5vw, 2.5rem) clamp(2rem, 4vw, 3.75rem);
+  }
+  .demo { grid-area: 1 / 2 / span 2; }
+  h1 { font-size: clamp(2.1rem, 4.35vw, 3.9rem); margin-block: .7rem 1.3rem; line-height: 1.05; }
+  h2 { font-size: 1.38rem; letter-spacing: -.035em; margin-bottom: .65rem; }
+  .lead { font-size: clamp(1.125rem, 1.5vw, 1.35rem); line-height: 1.5; text-wrap: pretty; }
+  .outcome { display: none; }
+  .method { margin-top: 1.65rem; }
+  .method p { line-height: 1.65; color: var(--color-muted); text-wrap: pretty; }
+  .method .limit { border-left: 3px solid var(--color-accent); padding-left: .95rem; margin-block: 1.25rem; font-size: .95rem; }
+  .visual :global(.preview img) { width: 100%; max-height: 19rem; object-fit: contain; background: var(--color-paper); }
+  .visual :global(.gallery) { border-radius: 12px; outline: 1px solid var(--color-hairline); }
+  .visual p { color: var(--color-muted); font-size: .875rem; margin-top: .6rem; line-height: 1.45; }
+  details { border-block: 1px solid var(--color-hairline); }
+  details[open] { padding-bottom: 1.2rem; }
+  summary { padding-block: .8rem; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--color-accent); }
+  summary:focus-visible { outline: 3px solid #1677ce; outline-offset: 3px; }
+  nav { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1.5rem; padding-block: 1rem; border-top: 1px solid var(--color-hairline); }
+  .sources a { font-size: .95rem; }
+  .code { color: var(--color-muted); }
+  [data-related] { font: 620 clamp(1.25rem, 2.1vw, 1.65rem)/1.2 var(--font-display); letter-spacing: -.035em; margin-right: auto; }
+  @media (max-width: 820px) {
+    .pair { grid-template-columns: minmax(0, 1fr); padding-top: .7rem; }
+    .question { display: none; }
+    .outcome { display: inline; }
+    .demo { grid-area: auto; margin-top: 1.25rem; }
+    h1 { margin-block: .5rem 1rem; }
+    [data-related] { width: 100%; }
+  }
+</style>

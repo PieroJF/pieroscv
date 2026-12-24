@@ -1,0 +1,18 @@
+---
+import { projects, type Project } from '../../data/projects';
+import { stories } from '../../data/stories';
+import { validateStories } from '../../lib/story';
+import { isShared, routeName } from '../../lib/project-routes';
+import ProjectStory from '../../components/ProjectStory.astro';
+
+export function getStaticPaths() {
+  validateStories(projects.map(p => p.slug), stories);
+  return projects.filter(p => isShared(p.slug)).map(project => ({
+    params: { slug: routeName(project.slug) }, props: { project }
+  }));
+}
+
+interface Props { project: Project }
+const { project } = Astro.props;
+---
+<ProjectStory project={project}/>

@@ -1,0 +1,190 @@
+---
+import { stories } from '../data/stories';
+
+interface Props { id: string }
+const { id } = Astro.props;
+const { choices } = stories[id];
+const fictional = ['purchase-orders','hotel-ai-chatbot','bora-pms','hotel-saas','retail','panoptes','drawing-automation'].includes(id);
+const titles: Record<string, string> = {
+  'qarm-fruit-sorting': 'Fruit sorting trials',
+  'robodk-fiab': 'Assembly simulation',
+  'fred-factory': 'Time on the assembly line',
+  'lattice-planning': 'How far apart are the points?',
+  'drive-control': 'Motor control on the bench',
+  'drawing-automation': 'From part to print',
+  'purchase-orders': 'Which job fits the order?',
+  'hotel-ai-chatbot': 'What can the assistant do?',
+  'bora-pms': 'Do the payments match?',
+  'hotel-saas': 'Did every booking transfer?',
+  retail: 'Does the customer owe anything?',
+  panoptes: 'Weekly checklist',
+  'workflow-recovery': 'Which files can we keep?',
+  'closed-title': 'Which session is active?',
+  execution: 'A seven-task trial',
+  'forging-skill': 'Did the review catch the conflict?',
+  'academic-tools': 'What if the marking scheme is missing?',
+};
+const changesImage = id === 'robodk-fiab' || id === 'drive-control';
+const workout = id === 'panoptes';
+---
+<section class="evidence" data-evidence aria-labelledby="compare">
+  {!changesImage && <slot name="setup"/>}
+  <div class="comparison">
+    {fictional && <p class="kicker">Fictional example</p>}
+    <h2 id="compare">{titles[id]}</h2>
+    <fieldset data-choices hidden>
+      <legend class="sr-only">Choose a view</legend>
+      {choices.map((c, i) => <label>
+        <input type="radio" name="comparison" value={i} checked={i === 0}/>{c.tab}
+      </label>)}
+    </fieldset>
+    {workout ? <fieldset data-routine hidden>
+      <legend class="sr-only">Sample routine</legend>
+      <p><output data-progress aria-live="polite" aria-atomic="true"></output> exercises complete</p>
+      {['Press','Row','Squat'].map(name => <label><input type="checkbox"/>{name}</label>)}
+    </fieldset> : <output class="sr-only" aria-live="polite" aria-atomic="true">{choices[0].value}</output>}
+
+    {choices.map((c, i) => <section data-panel>
+      <h3>{c.tab}</h3>
+      {changesImage && i === 0 && <slot name="setup"/>}
+      {id === 'robodk-fiab' && i === 1 && <slot name="stage"/>}
+      <p class="value"><strong>{c.value}</strong> {c.caption}</p>
+
+      {id === 'qarm-fruit-sorting' && <div class="fruit" aria-hidden="true">
+        {Array.from({ length: i ? 14 : 27 }, (_, n) => <span class:list={{ sorted: n < (i ? 7 : 26) }}/>)}
+      </div>}
+      {id === 'fred-factory' && <div class="timing">
+        <p>Time in seconds</p>
+        <div class="timeline" aria-hidden="true">
+          {(i ? [125.9,118.7,258.7] : [120,5.9]).map(seconds => <span style={{ flex: String(seconds) }}/>)}
+        </div>
+        {i === 0 && <dl>
+          <div><dt>Target</dt><dd>120 s</dd></div>
+          <div><dt>Over target</dt><dd>5.9 s</dd></div>
+        </dl>}
+      </div>}
+      {id === 'lattice-planning' && <figure>
+        <svg class="map" viewBox="-8 -8 116 116" role="img" aria-label={c.tab + ' on a 100 by 100 map, from the green circle to the gold square'}>
+          <defs>
+            <pattern id={'grid-'+i} width="10" height="10" patternUnits="userSpaceOnUse">
+              <path d="M0 10V0H10" fill="none" stroke="#638194" stroke-width=".38"/>
+            </pattern>
+          </defs>
+          <rect width="100" height="100" fill={'url(#grid-'+i+')'} stroke="#638194" stroke-width=".4"/>
+          <line x1={i ? 8 : 80} y1={i ? 1 : 10} x2={i ? 2 : 20} y2={i ? 8 : 80} stroke="white" stroke-width="1.2"/>
+          <circle cx={i ? 8 : 80} cy={i ? 1 : 10} r="2.1" fill="#65ffcd"/>
+          <rect x={i ? 0 : 18} y={i ? 6 : 78} width="4" height="4" fill="#ffce86"/>
+          <text x={i ? 13 : 75} y={i ? 3 : 12} text-anchor={i ? 'start' : 'end'} fill="#65ffcd">Start</text>
+          <text x={i ? 7 : 25} y={i ? 12 : 82} fill="#ffce86">Goal</text>
+        </svg>
+        <figcaption>Each square spans 10 map units. Count rows down and columns to the right from the top left.</figcaption>
+      </figure>}
+      {id === 'drawing-automation' && <svg class="sheet" viewBox="0 0 240 130" role="img" aria-label={i ? 'Example mount on two print sheets' : 'Front and top views of an invented mount'}>
+        {i === 1 && <rect x="4" y="14" width="222" height="114" fill="#cbdde3"/>}
+        <rect x="12" y="3" width="222" height="114" fill="white" stroke="#102940"/>
+        <g fill="#e3f4f1" stroke="#006e66">
+          <rect x="29" y="20" width="106" height="50"/>
+          <circle cx="82" cy="45" r="15" fill="white"/>
+          <rect x="29" y="85" width="106" height="12"/>
+        </g>
+        <path d="M21 45H143M82 10V77M67 85V97M97 85V97" stroke-dasharray="4 2 1 2" stroke="#006e66" stroke-width=".5" fill="none"/>
+        <path d="M12 108H234M146 3V117M146 80H234M146 94H234M187 80V108" stroke="#102940" stroke-width=".65" fill="none"/>
+        <text x="190" y="50" text-anchor="middle" fill="#102940">{i ? 'A3 / A4' : 'Part 01'}</text>
+      </svg>}
+
+      {c.rows && id !== 'qarm-fruit-sorting' && !(id === 'fred-factory' && !i) && <dl class:list={{ path: id === 'drive-control' && i === 1, timed: id === 'fred-factory' }}>
+        {c.rows.map(([term, value]) => <div>
+          <dt>{term}</dt>
+          <dd lang={id === 'hotel-ai-chatbot' && term !== 'Status' ? 'es' : 'en-GB'}>{value}</dd>
+        </div>)}
+      </dl>}
+      <p class="note">{c.note}</p>
+    </section>)}
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-evidence]')) {
+    const controls = root.querySelector<HTMLFieldSetElement>('[data-choices]')!;
+    const radios = [...controls.querySelectorAll('input')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    if (!radios.length || radios.length !== panels.length) continue;
+
+    const output = root.querySelector('output')!;
+    const routine = root.querySelector<HTMLFieldSetElement>('[data-routine]');
+    const boxes = [...root.querySelectorAll<HTMLInputElement>('[data-routine] input')];
+    const weeks = [[true, true, false], [false, false, false]];
+    let current = 0;
+    function count() {
+      weeks[current] = boxes.map(box => box.checked);
+      output.textContent = weeks[current].filter(Boolean).length + ' of ' + boxes.length;
+    }
+    function choose(index: number) {
+      current = index;
+      panels.forEach((panel, i) => panel.hidden = i !== index);
+      const reading = panels[index].querySelector<HTMLElement>('.value')!;
+      if (routine) {
+        reading.hidden = true;
+        boxes.forEach((box, i) => box.checked = weeks[index][i]);
+        count();
+        routine.hidden = false;
+      } else {
+        output.textContent = reading.textContent;
+      }
+    }
+    routine?.addEventListener('change', count);
+    radios.forEach((radio, i) => radio.addEventListener('change', () => choose(i)));
+    radios[0].checked = true;
+    choose(0);
+    controls.hidden = false;
+  }
+</script>
+
+<style>
+  .evidence { font-variant-numeric: tabular-nums; }
+  .comparison { padding: clamp(1rem, 2.4vw, 1.9rem); background: var(--wash); border-radius: 14px; }
+  .comparison:not(:first-child) { margin-top: 1.1rem; }
+  h2 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); letter-spacing: -.04em; }
+  .kicker { margin-bottom: .4rem; }
+  fieldset { display: flex; gap: .6rem; flex-wrap: wrap; margin-block: 1.25rem; }
+  label { flex: 1 1 7rem; line-height: 1.3; display: flex; align-items: center; justify-content: center; gap: .55rem; padding: .5rem; min-height: 46px; background: white; border: 1px solid #849da8; border-radius: 9px; cursor: pointer; font-size: .95rem; font-weight: 570; }
+  label:has(:checked) { background: var(--color-accent); color: white; border-color: var(--color-accent); }
+  label:hover { border-color: var(--color-ink); }
+  label:focus-within { outline: 3px solid #1677ce; outline-offset: 3px; }
+  input { flex: none; width: 1rem; height: 1rem; accent-color: var(--color-ink); outline: none; }
+  [data-routine] p { flex: 0 0 100%; margin-bottom: .4rem; }
+  [data-routine] label { flex-basis: 5.6rem; }
+  [data-panel] { margin-top: 1rem; }
+  [data-choices][hidden] ~ [data-panel] + [data-panel] { margin-top: 1.5rem; border-top: 1px solid var(--edge); padding-top: 1.5rem; }
+
+  [data-choices]:not([hidden]) ~ [data-panel] h3 { display: none; }
+  h3 { margin-bottom: .7rem; }
+  .value { margin-top: 1rem; }
+  strong, [data-progress] { display: block; color: var(--color-accent); font: 650 clamp(1.7rem, 2.65vw, 2.25rem)/1.15 var(--font-display); letter-spacing: -.045em; margin-bottom: .25rem; }
+  dl { margin-top: 1rem; background: white; padding-inline: 1rem; border-radius: 8px; }
+  dl div { display: flex; justify-content: space-between; gap: .25rem 1rem; align-items: baseline; flex-wrap: wrap; padding-block: .72rem; }
+  dl div + div { border-top: 1px solid var(--color-hairline); }
+  dt, .note, figcaption { color: var(--color-muted); }
+  dd { font-weight: 600; }
+  dd[lang=es] { font-weight: 510; }
+  .note, figcaption { margin-top: .95rem; line-height: 1.55; text-wrap: pretty; }
+  .path { background: none; padding: 0; }
+  .path div { display: grid; justify-items: center; justify-content: center; background: #fff; border: 1px solid var(--edge); border-radius: 7px; }
+  .path div + div { margin-top: 1.75rem; position: relative; }
+  .path div + div::before { content: '↓'; position: absolute; top: -1.8rem; color: var(--color-accent); font-size: 1.2rem; line-height: 1.75rem; }
+  .fruit, .timeline { display: flex; gap: 2px; height: 1.05rem; margin-top: .5rem; }
+  .fruit { margin-top: 1rem; }
+  .fruit span { flex: 1; border-radius: 3px; border: 1px solid #718d9c; }
+  .fruit .sorted, .timeline span { background: var(--color-accent); border-color: var(--color-accent); }
+  .timing { margin-top: 1rem; font-size: .93rem; }
+  .timing dl { font-size: 1rem; }
+  .timing dt::before, .timed dt::before { display: inline-block; content: ''; width: .7rem; height: .7rem; margin-right: .55rem; background: var(--color-accent); }
+  .timeline span:nth-child(2), :is(.timing,.timed) div:nth-child(2) dt::before { background: #a6530a; }
+  .timeline span:nth-child(3), :is(.timing,.timed) div:nth-child(3) dt::before { background: var(--color-ink); }
+  .map, .sheet { width: 100%; height: auto; max-height: 245px; margin-top: 1rem; }
+  .map { background: var(--color-ink); border-radius: 8px; font: 600 6.5px var(--font-body); }
+  figcaption { font-size: .92rem; margin-top: .6rem; }
+  @media (max-width: 375px) {
+    label { flex-basis: 100%; justify-content: flex-start; }
+  }
+</style>
