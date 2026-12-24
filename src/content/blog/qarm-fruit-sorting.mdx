@@ -12,7 +12,7 @@ import jointAnglesImg from '../../assets/projects/qarm/joint-angles.png';
 
 The first time we asked our Quanser QArm to pick up a piece of fruit, the gripper
 closed on air. Our inverse kinematics (IK) tests had shown a maximum round-trip error
-of **0.0002 mm**. In the lab, the camera and the arm disagreed by **44.8 mm**.
+of **0.0002 mm**. A four-point calibration refit had a maximum residual of 44.8 mm.
 
 I worked on camera calibration in our four-person Applied Robotics team at the
 University of Birmingham. To explain how both numbers can be right, it helps to start
@@ -37,8 +37,7 @@ model to estimate how it moves the gripper. That gives us the position Jacobian 
 a damped Newton-Raphson update.
 
 The largest difference we saw in that numerical round trip was 0.0002 mm. Both
-calculations use the same model. Shift the target by 44.8 mm before it reaches the
-solver and the maths can still check out, right down to the last decimal place.
+calculations use the same model. A target can be in the wrong place even when both calculations agree.
 
 <Figure
   src={trajectoryImg}
@@ -68,6 +67,7 @@ so each move starts and ends with zero velocity and acceleration.
   class="my-8"
 />
 
-On 1 May we demonstrated the full sort on the physical arm, moving 14 pieces of
-fruit into three baskets. You can [watch the demo](https://www.youtube.com/watch?v=Ie2_2Y-FOgI)
-or [read the solver on GitHub](https://github.com/PieroJF/Robot-qarm-fruit-sorting/blob/master/python/qarm_kinematics.py).
+Our [14-piece demonstration](https://www.youtube.com/watch?v=Ie2_2Y-FOgI) shows the three baskets.
+In two separate standard trials we sorted 13 of 14 and 13 of 13 pieces.
+One piece was missing from the second setup. With the harder layout we sorted 7 of 14.
+You can [read the solver on GitHub](https://github.com/PieroJF/Robot-qarm-fruit-sorting/blob/master/python/qarm_kinematics.py).

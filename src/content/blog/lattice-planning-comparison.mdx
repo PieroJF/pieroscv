@@ -7,14 +7,9 @@ tags: ["robotics", "motion-planning", "ros2"]
 import Figure from '../../components/Figure.astro';
 import mapImg from '../../assets/projects/lattice/obstacle-map.png';
 
-For a motion planning and control (RMPC) coursework assignment, I solved the same
-navigation problem three times over: A* search on a kinematically constrained state
-lattice, RRT, and PRM — all against the same obstacle map — with the winning path handed
-to a time-optimal trajectory generator for a TurtleBot3-class differential-drive robot,
-targeting the ROS 2 / Nav2 stack. After the course I cleaned it up and published it as a
-standalone reference implementation. The most valuable part of that step was not the
-polish. It was rereading my own code to write the README — and finding two real bugs,
-which I documented publicly instead of quietly patching over.
+I implemented A*, RRT and PRM on one obstacle map. While documenting the study I
+found that the planners interpreted the endpoints at different scales. That made
+the results unsuitable for ranking the three methods.
 
 ## Three planners, one map
 
@@ -28,8 +23,7 @@ which I documented publicly instead of quietly patching over.
 
 The lattice planner discretizes the robot's state space into a 10×10 cell grid times 4
 headings — **400 vertices** — connected by motion primitives a diff-drive robot can
-actually execute. A* with an admissible heuristic finds the optimal route: a **9-vertex
-path** threading between the five obstacles.
+actually execute. A* searches this lattice for a feasible route between the obstacles.
 
 The sampling-based planners attack the same problem from the continuous side. RRT grows
 a **331-node tree** from start toward goal; PRM builds a reusable roadmap of **202 nodes
@@ -40,7 +34,7 @@ audit and reproduce.
 ## From a path to a trajectory
 
 A list of waypoints is not something a robot can execute. The trajectory generator
-resamples the winning path and lays a trapezoidal velocity profile over it, producing a
+resamples the selected path and lays a trapezoidal velocity profile over it, producing a
 full **(x, y, θ, v, a, ω)** trajectory with optional YAML export for a Nav2 launch file.
 One honesty note, also stated in the README: the rclpy and geometry_msgs imports are
 scaffolding for a future live node — nothing spins up a ROS 2 node yet.

@@ -1,28 +1,25 @@
 ---
-title: "A 44.8 mm miss: one day of camera–arm calibration debugging"
-description: "How our QArm's first physical pick failed by 44.8 mm, and the fifteen-commit day that fixed corner-order ambiguity, mirror-flipped extrinsics and a too-loose settle gate."
+title: "When the QArm closed on air"
+description: "I checked the wrist camera calibration, corner order and timing after our first pick failed."
 heroImage: "../../assets/projects/qarm/lab.jpg"
 heroImageAlt: "Quanser QArm picking a banana with the wrist camera feed visible on the laptop."
 pubDate: 2026-08-17
 tags: ["robotics", "computer-vision", "calibration"]
 ---
 
-For our Applied Robotics module at the University of Birmingham, a team of four of us
-built an autonomous fruit-sorting system: a Quanser QArm 4-DOF manipulator with an Intel
-RealSense D415 RGB-D camera, sorting 14 fruits into 3 baskets. I've already written about
+For our Applied Robotics module at the University of Birmingham, our team of four
+used a Quanser QArm 4-DOF manipulator with an Intel RealSense D415 RGB-D camera.
+We built the system to sort fruit into three baskets. I've already written about
 [the inverse kinematics](/blog/qarm-fruit-sorting). This post covers the part of the
 project I owned: camera–arm calibration — specifically the day it failed in the lab, and
-the roughly fifteen commits it took me, one day later, to rebuild trust in it.
+the roughly fifteen commits it took me on 24 April to rebuild trust in it.
 
 ## The pick that missed
 
-On 21 April 2026 we ran the full autonomous pipeline on hardware for the first time. The
-robot scanned the table, classified a fruit, planned the approach, descended, closed the
-gripper — on air. The post-mortem number was brutally clear: a **44.8 mm calibration
-residual** between where the camera said the fruit was and where the arm actually went.
-Our gripper forgives roughly 10 mm. The largest error in our numerical kinematics
-round trip was just 0.0002 mm. That test showed the maths was consistent, even
-when we gave the arm the wrong coordinates.
+On 21 April 2026, the gripper closed on air. A four-point calibration refit had a
+maximum residual of 44.8 mm. We observed the failed grasp without measuring its
+distance from the fruit. Our 0.0002 mm result came from a numerical round trip
+through the same kinematic model.
 
 That's what makes calibration bugs nasty: nothing crashes. Every module does correct
 arithmetic in a frame that doesn't match reality.
