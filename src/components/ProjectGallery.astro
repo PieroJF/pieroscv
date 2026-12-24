@@ -6,6 +6,9 @@ import SimulationControl from './SimulationControl.astro';
 interface Props { project: Project; cover: ProjectImage }
 const { project, cover } = Astro.props;
 const images = [cover, ...(project.gallery ?? [])];
+const sizes = Astro.url.pathname.replace(/\/$/, '') === '/projects'
+  ? '(max-width: 720px) 90vw, 330px'
+  : '(max-width: 820px) 90vw, (max-width: 1320px) 46vw, 580px';
 const large = await Promise.all(images.map(async ({ src }) =>
   src.format === 'svg' ? src.src : (await getImage({
     src, width: Math.min(src.width, 1600), format: 'webp', quality: 90
@@ -16,7 +19,7 @@ const large = await Promise.all(images.map(async ({ src }) =>
   <a class="preview" href={large[0]} aria-label={(images.length > 1 ? images.length + ' images · ' : '') + 'Enlarge image of ' + project.title}>
     {cover.src.format === 'svg' ?
       <img src={cover.src.src} alt={cover.alt} width={cover.src.width} height={cover.src.height} loading="lazy" /> :
-      <Image src={cover.src} alt={cover.alt} widths={[360, 720, 1080]} sizes="(max-width: 720px) 90vw, 330px" />}
+      <Image src={cover.src} alt={cover.alt} widths={[360, 720, 1080]} sizes={sizes} />}
     <span class="expand"><Icon name="expand" size={17}/>{images.length > 1 && `${images.length} images`}</span>
   </a>
   {project.animation && <SimulationControl clip={project.animation.src} />}
